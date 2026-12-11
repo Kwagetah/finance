@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}label.tick input{width:auto}</style>
+<title>Personal Finance Management System</title>
+<meta name="claude:search" content="A private personal finance tracker for phone and computer. Record income, expenses, transfers, savings and debts, set monthly budgets, reconcile accounts and see monthly reports. Amounts are in Kenya shillings.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: a ledger. One column of ruled boxes, one box per kind of money, amounts in their own column */
+:root{--bg:#eef1f4;--card:#fff;--ink:#141c26;--mute:#55606e;--line:#c5ced8;--accent:#1f3a5f;--on:#fff;
+--green:#146c3c;--gtint:#e2f2e8;--blue:#1558b0;--btint:#e3eefb;--red:#b3261e;--rtint:#fbe9e7;--warn:#8a5a00;
+--body:Inter,system-ui,sans-serif;--head:"Space Grotesk",Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#182029;--ink:#e9eef4;--mute:#a3afbd;--line:#374453;--accent:#a9c7f0;--on:#0b1522;--green:#6fd39a;--gtint:#16301f;--blue:#85b8ff;--btint:#14283f;--red:#ff8f85;--rtint:#3a1c1a;--warn:#f0c060;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141a;--card:#182029;--ink:#e9eef4;--mute:#a3afbd;--line:#374453;--accent:#a9c7f0;--on:#0b1522;--green:#6fd39a;--gtint:#16301f;--blue:#85b8ff;--btint:#14283f;--red:#ff8f85;--rtint:#3a1c1a;--warn:#f0c060;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
+#app{max-width:640px;margin:0 auto;padding-block:12px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance}
+h1{font-size:20px}h2{font-size:17px;margin:22px 0 8px}h3{font-size:16px}
+p{margin:8px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.mute{color:var(--mute);font-size:13px}.bad,.red{color:var(--red)}.green{color:var(--green)}.blue{color:var(--blue)}.warn{color:var(--warn)}
+.box{--c:var(--accent);--t:var(--card);background:var(--card);border:2px solid var(--c);border-radius:8px;overflow:hidden;margin:0 0 14px}
+.box.amber{--c:var(--warn)}.box.green{--c:var(--green);--t:var(--gtint)}.box.blue{--c:var(--blue);--t:var(--btint)}.box.red{--c:var(--red);--t:var(--rtint)}
+.box{color:var(--ink)}
+.box>header{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;background:var(--t);color:var(--c);border-bottom:2px solid var(--c)}
+.box>header b{font:700 17px var(--head);white-space:nowrap}
+.box table{width:100%;border-collapse:collapse}
+.box.hero>header b{font-size:28px}
+.box .ledger th,.box .ledger td{padding:8px 10px}
+.box .recon th,.box .recon td{padding:8px 6px;font-size:13px}
+.box.hero>header h3,.box.hero td{font-weight:700}
+input[readonly]{background:var(--bg);font-weight:700}
+.box th{font-size:12px;font-weight:600;color:var(--mute);text-align:left}
+.box th,.box td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.box tr:last-child>*{border-bottom:0}
+.box th+th,.box td+td{border-left:1px solid var(--line);text-align:right;white-space:nowrap;width:1%}
+.box tr.total>*{border-top:2px solid var(--c);font-weight:600;background:var(--t)}
+.box tr[tabindex]{cursor:pointer}
+.box .pad{padding:10px 12px;margin:0}
+.big{font:700 32px/1.15 var(--head)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;max-width:100%}
+input,select{width:100%;font-size:16px}
+button{cursor:pointer;font-weight:500}
+button.p{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button.s{padding:6px 11px;font-size:13px}
+button.d{color:var(--red)}
+button.green,button.blue,button.red{border:2px solid currentColor;font-weight:600}
+button.green{background:var(--gtint)}button.blue{background:var(--btint)}button.red{background:var(--rtint)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.actions .wide{grid-column:1/-1}
+.box table+table{border-top:2px solid var(--c)}
+.months{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin:0 0 12px}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--c,var(--accent))}
+label{display:block;margin-top:12px;font-size:13px;color:var(--mute)}label>*{margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:2px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;max-width:128px;border:0;border-radius:0;background:none;color:var(--mute);font-size:12px;padding:14px 0;min-width:0}
+nav button[aria-current]{color:var(--accent);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+.veil{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.scroll{overflow-x:auto}.scroll table td,.scroll table th{white-space:nowrap;font-size:13px;text-align:right;border-left:1px solid var(--line)}.scroll tr>:first-child{text-align:left;border-left:0}
+#status{font-size:12px}
+</style>
+</head><body>
+<div id="app"><p class="mute">Opening your records…</p></div>
+<script>
+/* Paste your own Firebase settings in place of null. They only identify your project; your password and the database rules protect your records. */
+window.FIREBASE_CONFIG = {"apiKey": "AIzaSyBTgnWxgywU83CgKyehfbNKv2nYuB39snw", "authDomain": "my-money-f8ac5.firebaseapp.com", "projectId": "my-money-f8ac5", "storageBucket": "my-money-f8ac5.firebasestorage.app", "messagingSenderId": "657860981451", "appId": "1:657860981451:web:f7d70e1b5dcc7daede614e"};
+</script>
+<script>
+(function(){let go;const ready=new Promise(r=>go=r);window.__go=go;window.claude={use:n=>ready.then(x=>x[n])}})();
+</script>
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;if(k.startsWith('on'))e[k]=v;else if(k==='class')e.className=v;else if(k==='value')continue;else e.setAttribute(k,v===true?'':v)}
+for(const c of kids.flat(9))if(c!=null&&c!==false)e.append(c.nodeType?c:String(c));if(attrs&&attrs.value!=null)e.value=attrs.value;return e}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fmt=c=>(c<0?'-':'')+'Ksh '+(Math.abs(c)/100).toLocaleString('en-KE',{minimumFractionDigits:Math.abs(c)%100?2:0,maximumFractionDigits:2});
+const plain=c=>c?String(c/100):'';
+function cents(s){s=String(s).replace(/[,\s]/g,'');if(!/^(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(s))return null;return Math.round(Number(s)*100)}
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mname=m=>MN[+m.slice(5,7)-1]+' '+m.slice(0,4);
+const shift=(m,n)=>{const d=new Date(+m.slice(0,4),+m.slice(5,7)-1+n,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const stamp=t=>t?new Date(t).toLocaleString('en-KE',{dateStyle:'medium',timeStyle:'medium'}):'';
+const live=o=>Object.entries(o||{}).filter(([,v])=>v&&!v.archived);
+const all=o=>Object.entries(o||{}).filter(([,v])=>v);
+const TYPES={income:'Income',expense:'Expense',savings:'Save',withdraw:'Withdraw savings',transfer:'Move money',borrowed:'Borrow',repay:'Repay loan',lend:'Lend',collect:'Got repaid'};
+const NEEDS={expense:{from:1},income:{to:1},transfer:{from:1,to:1},savings:{from:1,to:1},withdraw:{from:1,to:1},borrowed:{to:1},repay:{from:1},lend:{from:1},collect:{to:1}};
+const TONE={income:'green',expense:'red',savings:'blue',withdraw:'blue',borrowed:'red',repay:'red',lend:'blue',collect:'blue',transfer:''};
+const LENDERS={kcb:'KCB Bank',mwalimu:'Mwalimu National Sacco',hustler:'Hustler Fund',bridge:'Bridge loan',fuliza:'Fuliza',mshwari:'M-Shwari loan'};
+const isSav=(cfg,id)=>{const a=cfg.accounts[id];return !!a&&(a.savings??id==='save')};
+const kindOf=(cfg,t)=>t.type!=='transfer'?t.type:isSav(cfg,t.from)&&!isSav(cfg,t.to)?'withdraw':isSav(cfg,t.to)&&!isSav(cfg,t.from)?'savings':'transfer';
+const isLoan=t=>t==='borrowed'||t==='repay',isLent=t=>t==='lend'||t==='collect';
+const num=c=>(c<0?'-':'')+(Math.abs(c)/100).toLocaleString('en-KE',{minimumFractionDigits:Math.abs(c)%100?2:0,maximumFractionDigits:2});
+const owedNum=v=>v>0?'− '+num(v):v<0?'+ '+num(-v):'0';
+/* ---------- money rules (same as the workbook) ---------- */
+function calc(cfg,txs,month){
+  const bal={},goal={},debt={},owed={},spent={},earned={},saved={},sum={income:0,salary:0,expense:0,savings:0,repay:0,borrowed:0,lend:0,collect:0,withdraw:0,after:0};
+  for(const[id,x]of all(cfg.people))owed[id]=(x.start||0)+all(x.charges).reduce((s,[,c])=>s+c.amt,0);
+  for(const[id,a]of all(cfg.accounts))bal[id]=a.open||0;
+  for(const[id,g]of all(cfg.goals))goal[id]=g.start||0;
+  for(const[id,d]of all(cfg.debts))debt[id]=(d.start||0)+all(d.charges).reduce((s,[,c])=>s+c.amt,0);
+  for(const t of txs){
+    if(t.from)bal[t.from]=(bal[t.from]||0)-t.amt;
+    if(t.to)bal[t.to]=(bal[t.to]||0)+t.amt;
+    if(t.goal){if(t.type==='savings')goal[t.goal]=(goal[t.goal]||0)+t.amt;if(t.type==='transfer')goal[t.goal]=(goal[t.goal]||0)-t.amt}
+    if(t.debt){if(t.type==='borrowed')debt[t.debt]=(debt[t.debt]||0)+t.amt;if(t.type==='repay')debt[t.debt]=(debt[t.debt]||0)-t.amt}
+    if(t.person)owed[t.person]=(owed[t.person]||0)+(t.type==='lend'?t.amt:t.type==='collect'?-t.amt:0);
+    if(t.date.slice(0,7)!==month)continue;
+    if(t.type==='income')earned[t.cat]=(earned[t.cat]||0)+t.amt;
+    if(t.goal&&(t.type==='savings'||t.type==='transfer'))saved[t.goal]=(saved[t.goal]||0)+(t.type==='savings'?t.amt:-t.amt);
+    if(t.type in sum&&t.type!=='savings')sum[t.type]+=t.amt;
+    const fs=!!t.from&&isSav(cfg,t.from),ts=!!t.to&&isSav(cfg,t.to);
+    if(t.from&&!fs)sum.after-=t.amt;
+    if(t.to&&!ts)sum.after+=t.amt;
+    if(t.from&&t.to&&fs!==ts)sum[ts?'savings':'withdraw']+=t.amt;
+    if(t.type==='income'&&t.cat==='salary')sum.salary+=t.amt;
+    if(t.type==='expense')spent[t.cat]=(spent[t.cat]||0)+t.amt;
+  }
+  const budget=all(cfg.cats).filter(([,c])=>c.kind==='expense').map(([id,c])=>({id,name:c.name,archived:c.archived,
+    plan:c.over&&c.over[month]!=null?c.over[month]:c.limit||0,spent:spent[id]||0})).filter(b=>!b.archived||b.spent);
+  
+  const side=sv=>Object.entries(bal).reduce((a,[id,v])=>a+(isSav(cfg,id)===sv?v:0),0);
+  return{bal,goal,debt,owed,earned,saved,spent,budget,sum,total:side(false),savingsTotal:side(true),
+    plan:budget.reduce((s,b)=>s+b.plan,0),used:budget.reduce((s,b)=>s+b.spent,0)};
+}
+const WANTS=['e9','e10','shop','e14','travel','e12','tech','other'];
+const groupOf=(cfg,id)=>((cfg.cats[id]||{}).group)||(WANTS.includes(id)?'wants':'needs');
+const GROUPS={needs:'Needs',wants:'Wants',save:'Savings'};
+const splitOf=cfg=>({needs:60,wants:30,save:10,...(cfg.shares||{})});
+const salaryAcct=cfg=>cfg.salaryAccount||'bank';
+/* salary paid up to 4 days before payday belongs to the period that payday starts */
+const payKeyOf=(cfg,date)=>{const d=new Date(date+'T12:00');d.setDate(d.getDate()+4);return keyOf(cfg,iso(d))};
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+/* salary day of a month (m counts from 0); a weekend moves it to Monday */
+function payday(cfg,y,m){const d=new Date(y,m,cfg.payday||19,12);if(d.getDay()===6)d.setDate(d.getDate()+2);else if(d.getDay()===0)d.setDate(d.getDate()+1);return d}
+/* key = month of the payday that starts the period */
+const keyOf=(cfg,date)=>{const m=date.slice(0,7);return date<iso(payday(cfg,+m.slice(0,4),+m.slice(5,7)-1))?shift(m,-1):m};
+function period(cfg,key){
+  const y=+key.slice(0,4),m=+key.slice(5,7)-1,a=payday(cfg,y,m),next=payday(cfg,y,m+1),b=new Date(next);b.setDate(b.getDate()-1);
+  return{key,start:iso(a),end:iso(b),next:iso(next)};
+}
+function plan(cfg,txs,key){
+  const per=period(cfg,key),spent={},split=splitOf(cfg);let repaid=0,saved=0;
+  /* a starting budget covers only what is recorded after it was set */
+  const st=cfg.start&&cfg.start.key===key?cfg.start:null,counts=t=>!st||t.at>=st.at;
+  if(st)per.start=st.date;
+  for(const t of txs){
+    if(t.date<per.start||t.date>per.end||!counts(t))continue;
+    const k=kindOf(cfg,t);
+    if(k==='expense')spent[t.cat]=(spent[t.cat]||0)+t.amt;
+    if(k==='repay')repaid+=t.amt;
+    if(k==='savings')saved+=t.amt;
+    if(k==='withdraw')saved-=t.amt;
+  }
+  const cats=all(cfg.cats).filter(([id,c])=>c.kind==='expense'&&(!c.archived||spent[id])).map(([id,c])=>({id,name:c.name,group:groupOf(cfg,id),
+    limit:c.over&&c.over[key]!=null?c.over[key]:c.limit||0,spent:spent[id]||0})).sort((a,b)=>rank([a.id])-rank([b.id]));
+  const earned=txs.filter(t=>t.type==='income'&&(t.cat==='salary'?payKeyOf(cfg,t.date):keyOf(cfg,t.date))===key&&counts(t));
+  const groups={},income=earned.reduce((a,t)=>a+t.amt,0),paid=earned.some(t=>t.cat==='salary'),set=st?st.amt:0,base=set+income;
+  for(const g in GROUPS){
+    const limit=Math.round(base*split[g]/100);
+    const used=g==='save'?saved:cats.filter(c=>c.group===g).reduce((a,c)=>a+c.spent,0)+(g==='needs'?repaid:0);
+    groups[g]={limit,used,left:limit-used,pct:split[g]};
+  }
+  const days=today()>=per.start&&today()<=per.end?Math.round((new Date(per.next+'T12:00')-new Date(today()+'T12:00'))/864e5):0;
+  return{...per,groups,cats,repaid,days,income,paid,set,base,since:st?st.at:0};
+}
+/* 'over' above the limit, 'near' from 80% */
+const level=(used,limit)=>used>limit?'over':limit>0&&used>=limit*0.8?'near':'';
+function check(cfg,t){
+  if(!TYPES[t.type])return'Choose a type';
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(t.date))return'Choose the date';
+  if(!(t.amt>0))return'Enter an amount above 0, such as 250 or 1,200.50';
+  const n=NEEDS[t.type];
+  if((t.type==='income'||t.type==='expense')&&!(cfg.cats[t.cat]&&cfg.cats[t.cat].kind===t.type))return'Choose a category';
+  if(t.type==='income'&&!t.item)return'Say where the money came from';
+  if(t.type==='expense'&&!t.item)return'Say what you bought or paid for';
+  if(t.type==='expense'&&!t.why)return'Add the purpose';
+  if(n.from&&!cfg.accounts[t.from])return'Choose the account the money left';
+  if(n.to&&!cfg.accounts[t.to])return'Choose the account the money went to';
+  if(n.from&&n.to&&t.from===t.to)return'From and To must be different accounts';
+  if(t.type==='savings'&&!cfg.goals[t.goal])return'Choose a savings goal';
+  if(isLoan(t.type)&&!cfg.debts[t.debt])return'Choose the lender';
+  if(isLent(t.type)&&!(cfg.people||{})[t.person])return'Choose the person';
+  return'';
+}
+/* needs first, then wants; the hint shows what each group covers */
+const HINTS={e0:'rent, house repairs',e1:'electricity, water, cooking gas',e2:'groceries, basic food',e3:'fare, fuel, taxi',e4:'airtime, internet',e5:'utensils, cleaning, furnishings',e6:'hospital, medicine',e7:'soap, toothpaste, sanitary, haircut',e8:'clothes, shoes',insure:'medical and other cover',e11:'support to dependants',e13:'courses, certificates, school',
+  e9:'restaurants, fast food, snacks',e10:'movies, outings, sports, hobbies, games',shop:'watches, accessories, luxury items',e14:'Netflix, TV, premium apps',travel:'holidays, leisure trips',e12:'contributions, parties, celebrations',tech:'phones, gadgets, upgrades',fees:'M-Pesa and bank charges',
+  general:'savings account deposits',emergency:'unexpected expenses',invest:'T-bills, bonds, money market fund',retire:'pension, extra retirement',longterm:'land, house, car',edusave:'money set aside for studies',business:'to start or grow a business'};
+const ORDER=['e0','e1','e2','e3','e4','e5','e6','e7','e8','insure','e11','e13','e9','e10','shop','e14','travel','e12','tech'];
+const rank=([id])=>id==='other'?1000:id==='fees'?999:ORDER.includes(id)?ORDER.indexOf(id):500;
+const MORE_CATS={insure:'Insurance',shop:'Personal shopping',travel:'Travel and holidays',tech:'Technology and gadgets'};
+const MORE_GOALS={general:'General savings',invest:'Investments',retire:'Retirement',longterm:'Long-term goals',edusave:'Education savings',business:'Business capital'};
+/* adds the newer choices once, keeping anything already there */
+function additions(c){
+  const add={listv:2,cats:{},goals:{}};
+  for(const[map,list,extra]of[['cats',MORE_CATS,{kind:'expense'}],['goals',MORE_GOALS,{}]])for(const[id,n]of Object.entries(list)){
+    if((c[map]||{})[id]||Object.values(c[map]||{}).some(x=>x&&x.name.toLowerCase()===n.toLowerCase()))continue;
+    add[map][id]={name:n,...extra};
+  }
+  return add;
+}
+function defaults(){
+  const cats={salary:{name:'Salary',kind:'income'}};
+  ['Side business','Freelance','Casual work','Allowance','Gift','Refund/Reimbursement','Interest/Dividends','Sale of items','Other income'].forEach((n,i)=>cats['i'+i]={name:n,kind:'income'});
+  ['Housing/Rent','Utilities','Groceries/Food','Transport','Airtime & Internet','Household items','Medical/Health','Personal care','Clothing','Eating out','Entertainment','Family support','Giving/Contributions','Education/Career','Subscriptions'].forEach((n,i)=>cats['e'+i]={name:n,kind:'expense'});
+  cats.fees={name:'Bank/M-Pesa charges',kind:'expense'};cats.other={name:'Other/Miscellaneous',kind:'expense'};
+  for(const[id,n]of Object.entries(MORE_CATS))cats[id]={name:n,kind:'expense'};
+  const goals={emergency:{name:'Emergency fund'}};for(const[id,n]of Object.entries(MORE_GOALS))goals[id]={name:n};
+  return{v:1,listv:2,salary:2750000,cats,accounts:{mpesa:{name:'M-Pesa'},bank:{name:'Bank'},cash:{name:'Cash'},save:{name:'Savings',savings:true}},goals,debts:{},people:{},payroll:{}};
+}
+
+/* ---------- storage ---------- */
+let col,dl,cfg=null,months={},tab='home',month=today().slice(0,7),search='',pending=0,failed='',confirmed=false;
+const txList=()=>Object.values(months).flatMap(m=>Object.values(m.items||{})).filter(t=>t&&!t.del);
+const chains={};
+function write(docId,fn){pending++;status();
+  const p=(chains[docId]||Promise.resolve()).then(()=>fn(col.doc(docId)));
+  chains[docId]=p.catch(()=>{});
+  const done=p.then(()=>{failed=''},e=>{failed=e&&e.code==='quota_exceeded'?'Storage is full. Export a backup.':'A change was not saved. Check your internet and enter it again.';throw e}).finally(()=>{pending--;status()});
+  done.catch(()=>render());
+  return done; // rejects on failure, so follow-up writes do not run
+}
+const saveCfg=patch=>write('config',d=>d.update(patch));
+function saveTx(t){
+  const base='m-'+t.date.slice(0,7);let id=t.doc;
+  if(!id){id=base;let n=2;while(months[id]&&JSON.stringify(months[id]).length>200000)id=base+'-'+n++}
+  t.doc=id;
+  const known=!!months[id];
+  return write(id,async d=>{const patch={items:{[t.id]:t}};return known||(await d.get()).exists?d.update(patch):d.set(patch)});
+}
+function status(){const e=$('#status');if(!e)return;e.textContent=failed||(pending?'Saving…':confirmed?'Saved':'Waiting for connection…');e.className=failed?'bad':'mute'}
+
+/* ---------- views ---------- */
+const name=(map,id)=>((cfg[map]||{})[id]||{}).name||(map==='debts'&&LENDERS[id])||'?';
+const btn=(label,fn,cls)=>h('button',{type:'button',class:cls,onclick:fn},label);
+const bar=(v,max)=>h('div',{class:'bar'},h('i',{style:'width:'+Math.min(100,max>0?v/max*100:v>0?100:0)+'%'+(v>max?';background:var(--red)':'')}));
+const box=(tone,title,right,...body)=>h('section',{class:'box '+tone},h('header',null,h('h3',null,title),right!=null?h('b',null,right):null),body);
+const tr=(cells,fn,cls)=>h('tr',{class:cls,tabindex:fn?0:null,onclick:fn,onkeydown:fn?e=>{if(e.key==='Enter')fn()}:null},cells.map(c=>h('td',null,c)));
+const table=(heads,rows)=>h('table',null,heads?h('thead',null,h('tr',null,heads.map(x=>h('th',null,x)))):null,h('tbody',null,rows));
+const empty=t=>h('div',{class:'pad mute'},t);
+function monthNav(){return h('div',{class:'months'},btn('‹',()=>{month=shift(month,-1);render()}),h('h3',null,mname(month)),btn('›',()=>{month=shift(month,1);render()}))}
+function describe(t){
+  const k=kindOf(cfg,t);
+  const where=t.from&&t.to?name('accounts',t.from)+' → '+name('accounts',t.to):name('accounts',t.from||t.to);
+  const title=t.item||{savings:t.goal?'Saved to '+name('goals',t.goal):'Moved into savings',withdraw:'Withdrawn from '+(t.goal?name('goals',t.goal):'savings'),transfer:'Money moved',borrowed:'Borrowed from '+name('debts',t.debt),repay:'Repaid '+name('debts',t.debt),lend:'Lent to '+name('people',t.person),collect:name('people',t.person)+' paid me back'}[k];
+  const sub=[t.cat?name('cats',t.cat):TYPES[k],where,t.why].filter(Boolean).join(' · ');
+  return tr([[h('div',null,title),h('div',{class:'mute'},sub)],h('b',{class:TONE[k]},(k==='lend'?'− ':k==='collect'?'+ ':'')+num(t.amt))],()=>entry(k,t));
+}
+const day=d=>d?new Date(d+'T12:00').toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'';
+/* first date money went out or came in for the current balance, last payment, and the account first used */
+function history(kind,id){
+  const key=kind==='repay'?'debt':'person',start=kind==='repay'?'borrowed':'lend';
+  const list=txList().filter(t=>t[key]===id).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
+  const gave=list.filter(t=>t.type===start),paid=list.filter(t=>t.type===kind),last=gave[gave.length-1];
+  return{first:gave[0]?.date,latest:last?.date,paid:paid[paid.length-1]?.date,account:last?(kind==='repay'?last.to:last.from):''};
+}
+/* every amount of one loan in date order */
+function events(kind,id){
+  const mine=kind==='repay',item=(cfg[mine?'debts':'people']||{})[id]||{},key=mine?'debt':'person',start=mine?'borrowed':'lend';
+  const txs=txList().filter(t=>t[key]===id&&(t.type===start||t.type===kind)),byId=Object.fromEntries(txs.map(t=>[t.id,t]));
+  const ev=txs.map(t=>({date:t.date,at:t.at,order:1,type:t.type===start?'gave':'paid',amt:t.amt}));
+  for(const[cid,c]of all(item.charges)){const t=byId[cid];
+    ev.push({date:t?t.date:c.date,at:t?t.at:parseInt(cid.slice(0,8),36)||0,order:t&&t.type===kind?0:2,type:'fee',amt:c.amt})}
+  return ev.sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at||a.order-b.order);
+}
+/* a "cycle" runs until the balance reaches 0; the next new loan starts a fresh one */
+function statement(kind,id){
+  const item=(cfg[kind==='repay'?'debts':'people']||{})[id]||{};
+  let r={rows:[],bal:0};
+  if(item.start){r.bal=item.start;r.rows.push({date:'',type:'start',amt:item.start,bal:item.start})}
+  for(const e of events(kind,id)){
+    if(e.type!=='paid'&&r.bal===0&&r.rows.length)r={rows:[],bal:0};
+    r.bal+=e.type==='paid'?-e.amt:e.amt;r.rows.push({...e,bal:r.bal});
+  }
+  return r;
+}
+/* interest paid on loans (a payment clears interest first) and interest charged to people, for the month and up to it */
+function interest(month){
+  const r={paid:0,paidAll:0,charged:0,chargedAll:0};
+  for(const[id]of all(cfg.debts)){let unpaid=0;
+    for(const e of events('repay',id)){
+      if(e.type==='fee')unpaid+=e.amt;
+      else if(e.type==='paid'){const x=Math.min(e.amt,unpaid);unpaid-=x;const m=e.date.slice(0,7);if(m===month)r.paid+=x;if(m<=month)r.paidAll+=x}
+    }
+  }
+  for(const[id]of all(cfg.people))for(const e of events('collect',id))if(e.type==='fee'){const m=e.date.slice(0,7);if(m===month)r.charged+=e.amt;if(m<=month)r.chargedAll+=e.amt}
+  return r;
+}
+function statementTable(kind,id){
+  const mine=kind==='repay',r=statement(kind,id);if(!r.rows.length)return null;
+  const label=e=>e.type==='start'?'Owed before using this app':e.type==='gave'?(mine?'Borrowed':'Lent'):e.type==='fee'?'Interest or fee':
+    (mine?'Paid ':'Received ')+(e.bal>0?'in part':'in full');
+  return h('table',{class:'ledger'},h('thead',null,h('tr',null,['Date','Amount','Balance'].map(x=>h('th',null,x)))),
+    h('tbody',null,r.rows.map(e=>tr([[h('div',null,e.date?day(e.date):'Earlier'),h('div',{class:'mute'},label(e))],
+      h('span',{class:e.type==='paid'?'green':mine?'red':'blue'},(e.type==='paid'===mine?'− ':'+ ')+num(e.amt)),mine?num(e.bal):owedNum(e.bal)])),
+      tr(['Balance remaining','',h('b',{class:mine?'red':'blue'},mine?num(r.bal):owedNum(r.bal))],null,'total')));
+}
+const sorted=()=>txList().sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+const sumOf=o=>Object.values(o).reduce((a,b)=>a+Math.max(0,b),0);
+
+function categoryBox(tone,title,map,totals,total,none){
+  const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]);
+  return box(tone,title,num(total),rows.length?table(['Category','Ksh'],rows.map(([id,v])=>tr([name(map,id),num(v)]))):empty(none));
+}
+function expenseBox(c){
+  const rows=Object.entries(c.spent).filter(([id])=>id!=='fees').sort((a,b)=>b[1]-a[1]);
+  const toDate=txList().filter(t=>t.type==='expense'&&t.cat==='fees'&&t.date.slice(0,7)<=month).reduce((a,t)=>a+t.amt,0);
+  return box('red','Expenses',num(c.sum.expense),rows.length?table(['Category','Ksh'],rows.map(([id,v])=>tr([name('cats',id),num(v)]))):empty(c.spent.fees?'Only transaction charges this month.':'No expenses this month.'),
+    table(['Transaction charges','This month','Total to date'],[tr(['M-Pesa and bank',h('b',{class:'red'},num(c.spent.fees||0)),h('b',{class:'red'},num(toDate))])]));
+}
+function oweBox(c){
+  const rows=all(cfg.debts).filter(([id])=>c.debt[id]).map(([id,d])=>tr([d.name,h('b',{class:'red'},num(c.debt[id]))],()=>{tab='loans';render()}));
+  return box('red','Who I owe',num(sumOf(c.debt)),rows.length?table(['Lender','Ksh'],rows):empty('No loans outstanding.'),rows.length?h('div',{class:'pad'},btn('Record a repayment',()=>entry('repay'),'s red')):null);
+}
+function lentBox(c){
+  const rows=all(cfg.people).filter(([id])=>c.owed[id]).map(([id,x])=>tr([x.name,h('b',{class:'blue'},owedNum(c.owed[id]))],()=>{tab='loans';render()}));
+  return box('blue','Who owes me',owedNum(sumOf(c.owed)),rows.length?table(['Who owes me','Ksh'],rows):empty('Nobody owes you.'),rows.length?h('div',{class:'pad'},btn('Record money paid back',()=>entry('collect'),'s blue')):null);
+}
+/* remind for a week from payday, until that salary is recorded */
+function salaryDue(){
+  const p=period(cfg,keyOf(cfg,today())),since=(new Date(today()+'T12:00')-new Date(p.start+'T12:00'))/864e5;
+  return since<7&&month===today().slice(0,7)&&!plan(cfg,txList(),p.key).paid;
+}
+function home(c){
+  const alerts=[];
+  for(const[id,v]of Object.entries(c.bal))if(v<0)alerts.push(name('accounts',id)+' is below zero. An entry or opening balance is missing.');
+  for(const[id,d]of all(cfg.debts))if(d.due&&d.due<today()&&c.debt[id]>0)alerts.push(d.name+': repayment date has passed');
+  for(const[id,x]of all(cfg.people))if(x.due&&x.due<today()&&c.owed[id]>0)alerts.push(x.name+' was due to pay you back');
+  const shown=all(cfg.accounts).filter(([id,a])=>!a.archived||c.bal[id]);
+  const accounts=shown.filter(([id])=>!isSav(cfg,id)),savingsAccounts=shown.filter(([id])=>isSav(cfg,id));
+  for(const t of txList())if(t.type==='savings'&&!isSav(cfg,t.to))alerts.push('A saving of '+fmt(t.amt)+' on '+t.date+' went into '+name('accounts',t.to)+', which counts as spending money. Edit it and choose a savings account.');
+  const int=interest(month),m=c.sum,line=(l,v,tone)=>tr([l,h('b',{class:tone},num(v))]);
+  return[
+    box('green hero','Money I have',fmt(c.total),table(['Available to use','Ksh'],accounts.map(([id,a])=>tr([a.name,num(c.bal[id]||0)])))),
+    box('blue hero','Savings',fmt(c.savingsTotal),table(['Held in','Ksh'],savingsAccounts.map(([id,a])=>tr([a.name,num(c.bal[id]||0)]))),
+      live(cfg.goals).some(([id])=>c.goal[id]||c.saved[id])?table(['Goal','This month','Total'],live(cfg.goals).filter(([id])=>c.goal[id]||c.saved[id]).map(([id,g])=>tr([g.name,num(c.saved[id]||0),num(c.goal[id]||0)]))):null),
+    h('div',{class:'actions'},btn('+ Income',()=>entry('income'),'green'),btn('− Expense',()=>entry('expense'),'red'),btn('Save',()=>entry('savings'),'blue'),btn('Withdraw savings',()=>entry('withdraw'),'blue'),btn('Lend',()=>entry('lend'),'blue'),btn('Borrow',()=>entry('borrowed'),'red'),btn('Move money',()=>entry('transfer'),'wide')),
+    budgetBox(plan(cfg,txList(),keyOf(cfg,today()))),
+    monthNav(),
+    salaryDue()?box('green','Salary not recorded yet',null,h('div',{class:'pad'},btn('Record my salary',()=>entry('income',null,{cat:'salary',item:'Employer',to:salaryAcct(cfg)}),'green'))):null,
+    alerts.length?box('red','Needs attention',null,table(null,alerts.map(a=>tr([a])))):null,
+    box('','Month summary',null,table(['','Ksh'],[line('Income',m.income,'green'),line('Expenses',m.expense,'red'),line('Saved',m.savings,'blue'),line('Withdrawn from savings',m.withdraw,'blue'),line('Borrowed',m.borrowed,'red'),line('Loans repaid',m.repay,'red'),tr(['Lent out',h('b',{class:'blue'},owedNum(m.lend))]),tr(['Paid back to me',h('b',{class:'blue'},owedNum(-m.collect))]),
+      tr(['Left over this month',h('b',{class:m.after<0?'red':''},num(m.after))],null,'total')]),
+      table(['Interest and fees','This month','Total to date'],[tr(['Paid on my loans',h('b',{class:'red'},num(int.paid)),h('b',{class:'red'},num(int.paidAll))]),tr(['Charged on money I lent',h('b',{class:'blue'},num(int.charged)),h('b',{class:'blue'},num(int.chargedAll))])])),
+    expenseBox(c),
+    categoryBox('green','Income','cats',c.earned,m.income,'No income this month.'),
+    oweBox(c),lentBox(c),
+    h('h2',null,'Latest entries'),box('','Newest first',null,txList().length?table(['Details','Ksh'],sorted().slice(0,6).map(describe)):empty('Nothing recorded yet.'))];
+}
+const FILTERS={all:['All',''],income:['Income','green',k=>k==='income'],expense:['Expenses','red',k=>k==='expense'],transfers:['Transfers','',k=>k==='transfer'],savings:['Savings','blue',k=>k==='savings'||k==='withdraw'],loans:['Loans','red',isLoan],lent:['Lent','blue',isLent]};
+let filter='all';
+function activity(){
+  const list=h('div');
+  const draw=()=>{const q=search.toLowerCase(),match=FILTERS[filter][2];
+    const items=sorted().filter(t=>(!match||match(kindOf(cfg,t)))&&(q?[t.item,t.why,t.note,t.cat&&name('cats',t.cat),t.debt&&name('debts',t.debt),t.person&&name('people',t.person),t.date,TYPES[kindOf(cfg,t)]].join(' ').toLowerCase().includes(q):t.date.startsWith(month)));
+    const days={};for(const t of items.slice(0,300))(days[t.date]=days[t.date]||[]).push(t);
+    list.replaceChildren(...Object.entries(days).map(([d,ts])=>box(FILTERS[filter][1],new Date(d+'T12:00').toLocaleDateString('en-KE',{weekday:'short',day:'numeric',month:'short',year:'numeric'}),null,table(['Details','Ksh'],ts.map(describe)))),
+      items.length?'':h('p',{class:'mute'},q?'No match.':'Nothing here for '+mname(month)+'.'))};
+  draw();
+  return[h('div',{class:'btns'},Object.entries(FILTERS).map(([k,[l,tone]])=>btn(l,()=>{filter=k;render()},'s '+(k===filter?tone||'p':'')))),
+    h('input',{id:'q',type:'search',placeholder:'Search all months','aria-label':'Search all months',value:search,oninput:e=>{search=e.target.value;draw()}}),h('p'),monthNav(),list];
+}
+let payKey=null;
+const shortDay=d=>new Date(d+'T12:00').toLocaleDateString('en-KE',{day:'numeric',month:'short'});
+const span=p=>shortDay(p.start)+' – '+shortDay(p.end);
+function warnings(p){
+  const out=[];
+  if(p.base&&p.key===keyOf(cfg,today())){
+    const wanted=Object.values(p.groups).reduce((a,x)=>a+Math.max(0,x.left),0),held=Math.max(0,calc(cfg,txList(),month).total);
+    if(wanted>held)out.push(['warn','Your budget still allows '+fmt(wanted)+' (spending and savings), but you hold only '+fmt(held)+' in M-Pesa, bank and cash.']);
+  }
+  for(const g of p.base?['needs','wants']:[]){const x=p.groups[g],l=level(x.used,x.limit);
+    if(l==='over')out.push(['bad',GROUPS[g]+' is over by '+fmt(-x.left)+'.']);
+    else if(l==='near')out.push(['warn',GROUPS[g]+': '+Math.round(x.used/x.limit*100)+'% used.'])}
+  for(const c of p.cats)if(c.limit){const l=level(c.spent,c.limit);
+    if(l==='over')out.push(['bad',c.name+' is over its limit by '+fmt(c.spent-c.limit)+'.']);
+    else if(l==='near')out.push(['warn',c.name+': '+Math.round(c.spent/c.limit*100)+'% of its limit used.'])}
+  return out;
+}
+/* green within budget, amber from 80%, red over */
+const meter=(used,limit)=>h('div',{class:'bar',style:'--c:var(--'+({over:'red',near:'warn'}[level(used,limit)]||'green')+')'},h('i',{style:'width:'+Math.min(100,limit>0?used/limit*100:used>0?100:0)+'%'}));
+function splitTable(p){
+  const rows=Object.entries(p.groups).map(([g,x])=>{
+    const isSave=g==='save',set=p.base>0,l=isSave||!set?'':level(x.used,x.limit);
+    const per=set&&!isSave&&p.days&&x.left>0?'About '+num(Math.floor(x.left/p.days/100)*100)+' a day':'';
+    const note=isSave&&set?(x.left>0?num(x.left)+' still to save':'Target reached'):per;
+    const cls=l==='over'?'red':l==='near'?'warn':isSave?'blue':'';
+    return tr([[h('div',null,GROUPS[g]+' '+x.pct+'%'),isSave?h('div',{class:'bar',style:'--c:var(--blue)'},h('i',{style:'width:'+Math.max(0,Math.min(100,x.limit?x.used/x.limit*100:0))+'%'})):set?meter(x.used,x.limit):null,note?h('div',{class:'mute'},note):null],
+      set?num(x.limit):'–',num(x.used),set?h('b',{class:cls},isSave?num(Math.max(0,x.left)):num(x.left)):'–'],()=>{tab='budget';render()});
+  });
+  return h('table',{class:'ledger recon'},h('thead',null,h('tr',null,['Group','Limit','Used','Left'].map(x=>h('th',null,x)))),h('tbody',null,rows));
+}
+function budgetBox(p){
+  const w=warnings(p),tone=w.some(x=>x[0]==='bad')?'red':w.length?'amber':'';
+  return box(tone,'Budget '+span(p),null,splitTable(p),
+    h('div',{class:'pad'},p.base?h('div',null,'Based on '+[p.set?fmt(p.set)+' set aside':'',p.income?'income of '+fmt(p.income):''].filter(Boolean).join(' plus ')+'.')
+        :h('div',{class:'warn'},h('b',null,'Limits appear when you record income.')),w.map(([cls,text])=>h('div',{class:cls},h('b',null,text))),
+      p.key===keyOf(cfg,today())&&(!cfg.start||p.set)?h('div',{class:'btns'},btn(p.set?'Change starting budget':'Set a starting budget',startForm,'s')):null,
+      h('div',{class:'mute'},p.days?p.days+(p.days===1?' day':' days')+' to next salary, '+shortDay(p.next)+'.':'Next salary '+shortDay(p.next)+'.')));
+}
+function budget(){
+  const now=keyOf(cfg,today()),p=plan(cfg,txList(),payKey||now);
+  const move=n=>{payKey=shift(p.key,n);render()};
+  const group=g=>{
+    const list=p.cats.filter(c=>c.group===g),sum=list.reduce((a,c)=>a+c.limit,0),x=p.groups[g];
+    const rows=list.map(c=>tr([[c.name,c.limit?meter(c.spent,c.limit):null],h('b',{class:level(c.spent,c.limit)==='over'&&c.limit?'red':''},c.spent?num(c.spent):'–'),c.limit?num(c.limit):'–'],()=>limitForm(c.id,p.key)));
+    if(g==='needs')rows.push(tr(['Loan repayments',p.repaid?num(p.repaid):'–','–']));
+    return box('',GROUPS[g]+' by category',null,table(['Category (tap to set a limit)','Spent','Limit'],rows),
+      p.base&&sum>x.limit?h('p',{class:'pad warn'},'Your category limits add up to '+fmt(sum)+', more than the '+GROUPS[g]+' limit of '+fmt(x.limit)+'.'):null);
+  };
+  return[h('div',{class:'months'},btn('‹',()=>move(-1)),h('h3',null,span(p)+' '+p.end.slice(0,4)),btn('›',()=>move(1))),
+    budgetBox(p),
+    h('div',{class:'btns'},btn('Change shares, payday or salary account',splitForm)),
+    group('needs'),group('wants'),
+    h('p',{class:'mute'},'Savings counts money saved in this period, less any withdrawn. Money you lend is not counted.')];
+}
+function loans(c){
+  const listed=all(cfg.debts).filter(([id,d])=>!d.archived||c.debt[id]);
+  const debts=listed.filter(([id])=>c.debt[id]).map(([id,d])=>box('red',d.name,num(c.debt[id]||0),statementTable('repay',id),table(null,[d.monthly?tr(['Monthly repayment',num(d.monthly)]):null,d.due?tr(['Due date',d.due]):null]),
+      h('div',{class:'pad btns'},btn('Repay',()=>entry('repay',null,{debt:id}),'s red'),btn('Borrow more',()=>entry('borrowed',null,{debt:id}),'s'),btn('Add interest or fee',()=>chargeForm(id),'s'),btn('Edit',()=>debtForm(id),'s'))));
+  const known=all(cfg.people).filter(([id,x])=>!x.archived||c.owed[id]);
+  const done=(list,bal,edit,title)=>{const z=list.filter(([id])=>!bal[id]);return z.length?box('',title,null,table(['Name (tap to see payments)','Ksh'],z.map(([id,x])=>{const paid=history(edit===debtForm?'repay':'collect',id).paid;
+    return tr([[x.name,paid?h('div',{class:'mute'},'Last paid '+day(paid)):null],'0'],()=>edit(id))}))):null};
+  const people=known.filter(([id])=>c.owed[id]).map(([id,x])=>box('blue',x.name,owedNum(c.owed[id]||0),statementTable('collect',id),table(null,[x.due?tr(['Expected back',x.due]):null]),
+      h('div',{class:'pad btns'},btn('Got repaid',()=>entry('collect',null,{person:id}),'s blue'),btn('Lend more',()=>entry('lend',null,{person:id}),'s'),btn('Add interest',()=>chargeForm(id,'people'),'s'),btn('Edit',()=>personForm(id),'s'))));
+  return[h('h2',{class:'red'},'Loans I owe'),h('div',{class:'btns'},btn('Borrow',()=>entry('borrowed'),'red'),btn('Add a loan I already have',()=>debtForm())),debts,done(listed,c.debt,debtForm,'Cleared loans'),
+    h('h2',{class:'blue'},'Money I have lent'),h('div',{class:'btns'},btn('Lend',()=>entry('lend'),'blue'),btn('Add money already owed to me',()=>personForm())),people,done(known,c.owed,personForm,'Fully paid back')];
+}
+function savings(c){
+  const inUse=([id,g])=>c.goal[id]||g.target||id==='emergency';
+  const spare=live(cfg.goals).filter(x=>!inUse(x));
+  const goals=live(cfg.goals).filter(inUse).map(([id,g])=>{const s=c.goal[id]||0;let need='';
+    if(g.target>s&&g.due){const n=Math.max(1,(+g.due.slice(0,4)-+today().slice(0,4))*12+ +g.due.slice(5,7)- +today().slice(5,7));need=g.due<today()?'Target date passed':'Save about '+fmt(Math.ceil((g.target-s)/n))+' a month'}
+    return box('blue',g.name,num(s),table(null,[tr(['Target',g.target?num(g.target):'Not set']),g.target?tr([['Progress',bar(Math.min(s,g.target),g.target)],Math.round(s/g.target*100)+'%']):null,need?tr([need,'']):null]),
+      h('div',{class:'pad btns'},btn('Save',()=>entry('savings',null,{goal:id}),'s blue'),btn('Withdraw',()=>entry('withdraw',null,{goal:id}),'s'),btn('Edit',()=>goalForm(id),'s')))});
+  const pay=all(cfg.payroll).filter(([,p])=>!p.gone).map(([id,p])=>tr([[p.name,h('div',{class:'mute'},[p.monthly?num(p.monthly)+' deducted monthly':'',p.date?'statement '+p.date:''].filter(Boolean).join(' · '))],num(p.bal||0)],()=>payForm(id)));
+  const held=live(cfg.accounts).filter(([id])=>isSav(cfg,id));
+  return[box('blue hero','Savings',fmt(c.savingsTotal),table(['Held in','Ksh'],held.map(([id,a])=>tr([a.name,num(c.bal[id]||0)])))),
+    h('div',{class:'actions'},btn('Save',()=>entry('savings'),'blue'),btn('Withdraw savings',()=>entry('withdraw'),'blue')),
+    h('h2',{class:'blue'},'Savings goals'),goals,spare.length?box('blue','Other savings goals',null,table(['Goal (tap to set a target)','Ksh'],spare.map(([id,g])=>tr([g.name,'0'],()=>goalForm(id))))):null,btn('Add goal',()=>goalForm()),
+    h('h2',{class:'blue'},'Payroll savings'),h('p',{class:'mute'},'Deducted before your take-home pay, so never counted as cash.'),pay.length?box('blue','From payslip statements',null,table(['Scheme','Ksh'],pay)):null,btn('Add scheme',()=>payForm())];
+}
+function reports(){
+  const list=txList(),ms=Array.from({length:12},(_,i)=>shift(month,-i)),rs=ms.map(m=>calc(cfg,list,m)),cur=rs[0];
+  const cols=[['Income','income','green'],['Expenses','expense','red'],['Saved','savings','blue'],['Withdrawn','withdraw','blue'],['Borrowed','borrowed','red'],['Repaid','repay','red'],['Lent','lend','blue'],['Paid back','collect','blue'],['Left','after','']];
+  const grid=(title,first,rows)=>box('',title,null,h('div',{class:'scroll'},h('table',null,h('tr',null,h('th',null,first),cols.map(([l,,t])=>h('th',{class:t},l))),rows.map(([label,set,cls])=>h('tr',{class:cls},h('td',null,label),cols.map(([,k])=>h('td',null,num(set.reduce((s,r)=>s+r.sum[k],0)))))))));
+  return[monthNav(),categoryBox('red','Where the money went','cats',cur.spent,cur.sum.expense,'No expenses this month.'),
+    grid('Month by month (Ksh)','Month',[...ms.map((m,i)=>[mname(m),[rs[i]]]),['12 months',rs,'total']]),
+    grid('Quarters (Ksh)','3 months to',[0,1,2,3].map(i=>[mname(ms[i*3]),rs.slice(i*3,i*3+3)]))];
+}
+const checksOf=a=>[...all(a.checks).map(([sid,x])=>({sid,...x})),...(a.counted!=null?[{sid:'earlier',date:a.countedOn,at:0,actual:a.counted,records:a.atCount}]:[])].sort((x,y)=>x.at-y.at);
+const diffText=v=>v>0?'+ '+num(v):v<0?'− '+num(-v):'0';
+const diffCell=v=>h('b',{class:v>0?'green':v<0?'red':''},diffText(v));
+const diffWords=v=>v>0?'You have '+fmt(v)+' more than the records show.':v<0?'You have '+fmt(-v)+' less than the records show.':'Your money matches the records.';
+function reconcileBox(c,saving){
+  const list=live(cfg.accounts).filter(([id])=>isSav(cfg,id)===saving);if(!list.length)return null;
+  let records=0,actual=0,done=0;
+  const rows=list.map(([id,a])=>{const k=checksOf(a).pop();if(k){records+=k.records;actual+=k.actual;done++}
+    return tr([[h('div',null,a.name),h('div',{class:'mute'},k?day(k.date)+(k.records!==(c.bal[id]||0)?' · new entries since':''):'Not checked')],
+      k?num(k.records):'–',k?num(k.actual):'–',k?diffCell(k.actual-k.records):'–'])});
+  return box(saving?'blue':'green',saving?'Savings reconciliation':'Reconciliation',done?diffText(actual-records):null,
+    h('table',{class:'ledger recon'},h('thead',null,h('tr',null,['Account','Records','Actual','Difference'].map(x=>h('th',null,x)))),
+      h('tbody',null,rows,done?tr(['Total',num(records),num(actual),diffCell(actual-records)],null,'total'):null)),
+    h('p',{class:'pad'},done?diffWords(actual-records)+(done<list.length?' ('+done+' of '+list.length+' accounts checked.)':''):'Not reconciled yet.'));
+}
+function pastChecks(){
+  const by={};
+  for(const[id,a]of all(cfg.accounts))if(!isSav(cfg,id))for(const k of checksOf(a)){const g=by[k.sid]=by[k.sid]||{date:k.date,at:k.at,total:0,parts:[]};g.total+=k.actual-k.records;g.parts.push(a.name+' '+diffText(k.actual-k.records))}
+  const rows=Object.values(by).sort((a,b)=>b.at-a.at).slice(0,12);
+  return rows.length?box('','Past checks (spending accounts)',null,table(['Date and accounts checked','Difference'],rows.map(g=>tr([[h('div',null,day(g.date)),h('div',{class:'mute'},g.parts.join(' · '))],diffCell(g.total)])))):null;
+}
+function reconcileForm(){
+  const c=calc(cfg,txList(),month),list=live(cfg.accounts);
+  sheet('Reconcile',[h('p',{class:'mute'},'Type what each account really holds now, with cents, such as 206.78. Leave blank any you have not checked. Date: '+day(today())+'.'),
+    list.map(([id,a])=>field(a.name+' (records show '+num(c.bal[id]||0)+')','r-'+id,'',{inputmode:'decimal'}))],f=>{
+    const filled=list.filter(([id])=>(f['r-'+id]||'').trim()!=='');
+    if(!filled.length)return'Enter at least one amount';
+    if(filled.some(([id])=>cents(f['r-'+id])==null))return'Enter amounts as numbers, such as 206.78';
+    const sid=uid(),at=Date.now();
+    for(const[id,a]of filled)patch('accounts',id,{checks:{...(a.checks||{}),[sid]:{date:today(),at,actual:cents(f['r-'+id]),records:c.bal[id]||0}}});
+  });
+}
+function more(c){
+  return[h('div',{class:'btns'},btn('Reconcile now',reconcileForm,'p')),reconcileBox(c,false),reconcileBox(c,true),pastChecks(),
+    h('h2',null,'Accounts'),box('','Tap to edit',null,table(['Account','Records (Ksh)'],live(cfg.accounts).map(([id,a])=>tr([[a.name,isSav(cfg,id)?h('div',{class:'blue mute'},'Savings account'):null],num(c.bal[id]||0)],()=>accountForm(id))))),btn('Add account',()=>accountForm(),'s'),
+    h('h2',null,'Categories'),box('','Tap to rename',null,table(['Category','Kind'],live(cfg.cats).map(([id,x])=>tr([x.name,h('span',{class:TONE[x.kind]},x.kind)],()=>catForm(id))))),btn('Add category',()=>catForm(),'s'),
+    h('h2',null,'Account'),h('div',{class:'btns'},btn('Sign out',()=>{if(pending){failed='Not all changes are saved yet. Connect to the internet, then sign out.';status();return}window.signOutNow()},'d')),
+    h('h2',null,'Backup'),h('p',{class:'mute'},'Download a backup at least monthly and keep it somewhere safe.'),
+    dl?h('div',{class:'btns'},btn('Download backup',backup,'p'),btn('Download spreadsheet (CSV)',csv)):h('p',{class:'warn'},'Downloads are not available in this view. Open the app in a web browser to export.'),
+    h('label',null,'Restore from a backup file',h('input',{type:'file',accept:'.json,application/json',onchange:restore}))];
+}
+
+/* ---------- forms ---------- */
+function sheet(title,fields,onSave,extra){
+  const err=h('p',{class:'bad',role:'alert'});
+  const close=()=>{$('.veil')?.remove()};
+  const form=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();const m=onSave(Object.fromEntries(new FormData(form)));if(m){err.textContent=m;return}close();render()}},fields,err,
+    h('div',{class:'btns'},h('button',{type:'submit',class:'p'},'Save'),btn('Cancel',close),extra));
+  close();document.body.append(h('div',{class:'veil'},h('div',{class:'sheet',role:'dialog','aria-label':title},h('h1',null,title),form)));
+}
+const field=(label,name,value,attrs)=>h('label',null,label,h('input',{name,id:'f-'+name,value:value??'',autocomplete:'off',...attrs}));
+const money=(label,name,v)=>field(label,name,plain(v),{inputmode:'decimal'});
+const select=(label,name,opts,value)=>h('label',null,label,h('select',{name,id:'f-'+name,value:value??''},h('option',{value:''},'Choose…'),opts.map(([v,t])=>h('option',{value:v},t))));
+const names=(map,keep,test)=>all(cfg[map]).filter(([id,v])=>(!v.archived||id===keep)&&(!test||test(v))).map(([id,v])=>[id,v.name]);
+function twoTap(label,fn){let armed=false;const b=btn(label,()=>{if(!armed){armed=true;b.textContent='Tap again to confirm';return}fn()},'d');return b}
+
+const FRIEND='__friend',OTHER='__other';
+function purposeSelect(value){
+  const typed=purposeList().filter(x=>!PURPOSES.includes(x)),option=x=>h('option',{value:x},x),group=(label,list)=>h('optgroup',{label},list.map(option));
+  return h('label',null,'Purpose',h('select',{name:'pick',id:'f-pick',value},h('option',{value:''},'Choose…'),
+    Object.entries(PURPOSE_GROUPS).map(([label,list])=>group(label,list)),typed.length?group('Typed before',typed):null,h('option',{value:OTHER},'Other (type it)')));
+}
+const PURPOSE_GROUPS={
+  'Home':['Home use','Monthly shopping','Restocking','Daily meals','Rent or housing','Bills','Cleaning and laundry','Repair or replacement','Something new for the house'],
+  'Family and people':['Family support','Children’s needs','Parents or relatives','Visitors','Helping a friend','Gift or contribution'],
+  'Work and learning':['Work or business','Going to or from work','Business stock or supplies','School or study','School fees','Training or certification','Stationery and printing'],
+  'Health and personal':['Health or treatment','Medicine','Grooming and hygiene','Clothing and shoes','Fitness and sports'],
+  'Social and leisure':['Leisure','Entertainment','Meeting friends','Celebration or event','Wedding','Funeral','Religious giving','Holiday'],
+  'Travel and transport':['Travel','Journey upcountry','Fuel','Vehicle or bike upkeep','Delivery or errand'],
+  'Money, services and other':['Phone and internet','Subscription renewal','Insurance cover','Government fees or licence','Bank or loan fees','Fine or penalty','Lost or damaged item','Emergency']};
+const PURPOSES=Object.values(PURPOSE_GROUPS).flat();
+/* the common purposes, plus ones typed before */
+const purposeList=()=>{const typed=sorted().filter(t=>t.type==='expense'&&t.why&&!t.parent&&!PURPOSES.includes(t.why)).map(t=>t.why);return[...PURPOSES,...[...new Set(typed)].slice(0,8)]};
+function entry(type,old,preset={}){
+  let warned='';
+  const firstSav=(live(cfg.accounts).find(([id])=>isSav(cfg,id))||[''])[0],goals=live(cfg.goals);
+  const v=old?{...old}:{date:today(),from:type==='savings'?'bank':type==='withdraw'?firstSav:NEEDS[type].from?'mpesa':'',to:type==='savings'?firstSav:type==='withdraw'||type==='income'||type==='borrowed'||type==='collect'?'mpesa':'',...preset};
+  const held=type==='withdraw'?calc(cfg,txList(),month).goal:{};
+  const choices=type==='withdraw'?goals.filter(([id])=>held[id]>0):goals;
+  if((type==='savings'||type==='withdraw')&&!v.goal&&choices.length===1&&!old)v.goal=choices[0][0];
+  /* savings money is only spent after it is withdrawn, so most lists offer spending accounts only */
+  const accountsFor=(side,current)=>names('accounts',current,a=>true).filter(([id])=>{if(id===current)return true;
+    const sv=isSav(cfg,id);if(type==='income'&&side==='to')return true;if(type==='savings')return side==='to'?sv:!sv;if(type==='withdraw')return side==='from'?sv:!sv;return !sv});
+  const n=NEEDS[type],used=new Set(txList().filter(t=>t.type===type&&t.item).map(t=>t.item));
+  const side=isLent(type)?'people':'debts',oldOwner=old?(side==='people'?old.person:old.debt):'';
+  const oldFee=old&&(isLoan(old.type)||isLent(old.type))?((((cfg[side]||{})[oldOwner]||{}).charges||{})[old.id]||{}).amt:null;
+
+  /* paying back: list only balances that are still open */
+  const settle=!old&&(type==='repay'||type==='collect'),mine=type==='repay';
+  let open=[],bals={};
+  if(settle){const c=calc(cfg,txList(),month);bals=mine?c.debt:c.owed;
+    open=all(cfg[mine?'debts':'people']).filter(([id])=>bals[id]>0).map(([id,x])=>[id,x.name,x.due]);}
+
+  /* who: lender or borrower, with a name box for new people */
+  let who=null,mode=null,info=null;
+  if(settle){
+    const chosen=mine?v.debt:v.person,pre=open.some(([id])=>id===chosen)?chosen:open.length===1?open[0][0]:'';
+    who=select(mine?'Which loan are you paying?':'Who has paid you?','who',open.map(([id,n])=>[id,n+' · '+fmt(bals[id])]),pre);
+    mode=h('label',null,mine?'Are you paying all of it?':'Did you receive all of it?',h('select',{name:'mode',id:'f-mode',value:'full'},
+      h('option',{value:'full'},mine?'Pay in full':'Received in full'),h('option',{value:'part'},mine?'Pay part of it':'Received part of it')));
+    info=h('p',{class:'mute',id:'owing'});
+  }else if(isLoan(type)||isLent(type)){
+    const loan=isLoan(type),map=loan?'debts':'people',chosen=loan?v.debt:v.person;
+    const saved=all(cfg[map]).filter(([id,x])=>!(loan&&LENDERS[id])&&(!x.archived||id===chosen)).map(([id,x])=>[id,x.name]);
+    const opts=loan?[...Object.entries(LENDERS),...saved,[FRIEND,'Friend, family or trusted person'],[OTHER,'Other lender']]:[...saved,[FRIEND,'Someone new (type the name)']];
+    const nameBox=field(loan?'Name of the person or lender':'Name of the person','newname','');
+    const pick=select(type==='borrowed'?'Borrow from':type==='repay'?'Repay to':type==='lend'?'Lend to':'Who paid you back','who',opts,chosen);
+    const sel=pick.querySelector('select');
+    const toggle=()=>{nameBox.hidden=sel.value!==FRIEND&&sel.value!==OTHER};
+    sel.onchange=toggle;
+    if(!chosen&&!loan&&!saved.length)sel.value=FRIEND;
+    toggle();who=[pick,nameBox];
+  }
+  const fields=[
+    old?null:h('div',{class:'btns'},Object.entries(TYPES).map(([k,l])=>btn(l,()=>entry(k),'s '+(k===type?TONE[k]||'p':'')))),
+    settle?[who,info,mode]:null,
+    money(type==='borrowed'?'Amount you received (Ksh)':'Amount (Ksh)','amt',v.amt),field('Date','date',v.date,{type:'date'}),
+    settle?null:who,
+    type==='income'||type==='expense'?select('Category','cat',names('cats',v.cat,x=>x.kind===type).sort((a,b)=>rank(a)-rank(b)).map(([id,n])=>[id,type==='expense'&&HINTS[id]?n+' ('+HINTS[id]+')':n]),v.cat):null,
+    type==='income'?field('Received from','item',v.item,{list:'used'}):null,
+    type==='expense'?[field('What you bought or paid for','item',v.item,{list:'used'}),purposeSelect(v.why?(purposeList().includes(v.why)?v.why:OTHER):''),field('Type the purpose','why',v.why)]:null,
+    isLoan(type)||isLent(type)?field('Reason (optional)','why',v.why):null,
+    n.from?select('From account','from',accountsFor('from',v.from),v.from):null,
+    n.to?select('To account','to',accountsFor('to',v.to),v.to):null,
+    type==='savings'?select('Savings goal','goal',names('goals',v.goal).map(([id,n])=>[id,HINTS[id]?n+' ('+HINTS[id]+')':n]),v.goal):null,
+    type==='withdraw'?select('Which savings goal is it from?','goal',names('goals',v.goal).filter(([id])=>id===v.goal||id==='general'||held[id]>0),v.goal):null,
+    type==='borrowed'?money('Interest or fee to repay on top (optional)','extra',oldFee):null,
+    type==='repay'?money('Of this, new interest or fee not yet added (optional)','extra',oldFee):null,
+    type==='lend'?money('Interest they will pay on top (optional)','extra',oldFee):null,
+    type==='collect'?money('Of this, new interest not yet added (optional)','extra',oldFee):null,
+    type==='borrowed'||type==='lend'?field(type==='lend'?'Date they should pay you back (optional)':'Date you should pay it back (optional)','due',old?((cfg[side]||{})[oldOwner]||{}).due:'',{type:'date'}):null,
+    !old&&n.from?money('M-Pesa or bank transaction charge (optional)','fee'):null,
+    field('Reference or note (optional)','note',v.note),
+    h('datalist',{id:'used'},[...used].slice(-40).map(i=>h('option',{value:i}))),
+    old?h('p',{class:'mute'},'Entered '+stamp(old.at)+' ('+old.tz+')',old.edited?' · last edited '+stamp(old.edited):'',(old.hist||[]).map(x=>h('div',null,'Was '+fmt(x.amt)+' on '+x.date+(x.item?', '+x.item:'')+' until '+stamp(x.until)))):null];
+
+  if(settle&&!open.length){
+    sheet(TYPES[type],[fields[0],h('p',null,mine?'You do not owe anyone right now, so there is nothing to repay.':'Nobody owes you right now, so there is nothing to receive.')],()=>'There is nothing to record.');
+    return;
+  }
+
+  const setCharge=(who,id,amt,date)=>{if(!who)return;patch(side,who,{charges:{...(((cfg[side]||{})[who]||{}).charges||{}),[id]:amt?{amt,date}:null}})};
+  sheet((old?'Edit: ':'')+TYPES[type],fields,f=>{
+    if(type==='expense'&&f.pick!==OTHER)f.why=f.pick||'';
+    const now=Date.now(),t={type:type==='withdraw'?'transfer':type,date:f.date,amt:cents(f.amt),cat:f.cat||'',item:(f.item||'').trim(),why:(f.why||'').trim(),from:f.from||'',to:f.to||'',goal:f.goal||'',debt:'',person:'',note:(f.note||'').trim()};
+    let record=null,map=null,key='';
+    if(who){
+      map=isLoan(type)?'debts':'people';key=f.who;
+      if(!key)return isLoan(type)?'Choose the lender':'Choose the person';
+      if(key===FRIEND||key===OTHER){
+        const nm=(f.newname||'').trim();if(!nm)return'Type the name';
+        const same=all(cfg[map]).find(([,x])=>x.name.toLowerCase()===nm.toLowerCase())||(map==='debts'&&Object.entries(LENDERS).find(([,l])=>l.toLowerCase()===nm.toLowerCase()));
+        key=same?same[0]:'n-'+uid();
+        record=(cfg[map]||{})[key]?{archived:false}:{name:LENDERS[key]&&map==='debts'?LENDERS[key]:nm};
+      }else record=(cfg[map]||{})[key]?{archived:false}:{name:LENDERS[key]};
+      t[isLoan(type)?'debt':'person']=key;
+    }
+    const known=record?{...cfg,[map]:{...cfg[map],[key]:{...(cfg[map]||{})[key],...record}}}:cfg;
+    const bad=check(known,t);if(bad)return bad;
+    if(type==='savings'&&!isSav(cfg,t.to))return'Choose a savings account under To account';
+    if(type==='withdraw'&&goals.length&&!t.goal)return'Choose the savings goal it comes from';
+    const fee=f.fee?cents(f.fee):0;if(fee==null)return'The charge must be a number';
+    const extra=f.extra?cents(f.extra):0;if(extra==null)return'The interest or fee must be a number';
+    if(type==='repay'||type==='collect'){
+      const c=calc(known,txList().filter(x=>!old||x.id!==old.id),month);
+      let due=type==='repay'?c.debt[key]||0:c.owed[key]||0;
+      due+=extra-(oldFee&&oldOwner===key?oldFee:0);
+      if(t.amt>due)return type==='repay'?'The app shows you owe '+fmt(due)+' to this lender. If more is due, enter the interest or fee, or add the loan under Loans.':'The app shows this person owes you '+fmt(due)+'. Record anything extra as income.';
+    }
+    {
+      const p=plan(cfg,txList().filter(x=>!old||(x.id!==old.id&&x.parent!==old.id)),keyOf(cfg,t.date)),add={needs:fee,wants:0},over=[];
+      if(type==='expense')add[groupOf(cfg,t.cat)]+=t.amt;
+      if(type==='repay')add.needs+=t.amt;
+      for(const g of p.base?['needs','wants']:[]){const x=p.groups[g];if(add[g]&&x.used+add[g]>x.limit)over.push(GROUPS[g]+' over by '+fmt(x.used+add[g]-x.limit))}
+      if(type==='expense'){const cat=p.cats.find(c=>c.id===t.cat);if(cat&&cat.limit&&cat.spent+t.amt>cat.limit)over.push(cat.name+' over its limit by '+fmt(cat.spent+t.amt-cat.limit))}
+      const sign=[type,t.date,t.cat,t.amt,fee].join('|');
+      const outside=t.date<p.start||(p.since&&old&&old.at<p.since);
+      if(!outside&&over.length&&warned!==sign){warned=sign;return'Warning: this will take '+over.join(', and ')+'. Tap Save again to record it anyway.'}
+    }
+    if(record)patch(map,key,record);
+    if(type==='borrowed'||type==='lend'){
+      const cleared=!old&&!((calc(cfg,txList(),month)[type==='lend'?'owed':'debt'][key]||0)>0);
+      if(f.due||cleared)patch(map,key,{due:f.due||''});
+    }
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if(old){
+      const moved=old.date.slice(0,7)!==t.date.slice(0,7);
+      const hist=[...(old.hist||[]),{amt:old.amt,date:old.date,item:old.item||'',until:now}].slice(-10);
+      const next={...old,...t,edited:now,hist};
+      if(moved){delete next.doc;next.id=uid();saveTx(next).then(()=>saveTx({...old,del:now}),()=>{})}else saveTx(next);
+      if(who){if(oldFee)setCharge(oldOwner,old.id,0);if(extra)setCharge(key,next.id,extra,t.date)}
+    }else{
+      const id=uid();saveTx({...t,id,at:now,tz});
+      if(who&&extra)setCharge(key,id,extra,t.date);
+      if(fee>0)saveTx({type:'expense',date:t.date,amt:fee,cat:'fees',item:'Transaction charge',why:'Fee for '+(t.item||TYPES[type].toLowerCase()),from:t.from,to:'',goal:'',debt:'',person:'',note:'',id:uid(),at:now,tz,parent:id});
+    }
+    month=t.date.slice(0,7);
+  },old?twoTap('Delete',()=>{saveTx({...old,del:Date.now()});if(oldFee)setCharge(oldOwner,old.id,0);$('.veil').remove();render()}):null);
+  if(type==='expense'){
+    const pick=$('#f-cat'),line=h('p',{class:'mute',id:'grp'});pick.parentElement.after(line);
+    const show=()=>{line.textContent=pick.value?'Counts under '+GROUPS[groupOf(cfg,pick.value)]+' in your budget.':''};pick.addEventListener('change',show);show();
+    /* start with the purpose used last time for this category */
+    const why=$('#f-pick'),box=$('#f-why').parentElement;let chosen=!!why.value;
+    const toggle=()=>{box.hidden=why.value!==OTHER};
+    why.onchange=()=>{chosen=true;if(why.value!==OTHER)$('#f-why').value='';toggle();if(why.value===OTHER)$('#f-why').focus()};
+    pick.addEventListener('change',()=>{if(chosen)return;const last=sorted().find(t=>t.type==='expense'&&t.cat===pick.value&&t.why&&!t.parent);why.value=last&&purposeList().includes(last.why)?last.why:'';toggle()});
+    toggle();
+  }
+  if(type==='income'&&!old){
+    const pick=$('#f-cat'),to=$('#f-to');pick.addEventListener('change',()=>{if(pick.value==='salary')to.value=salaryAcct(cfg)});
+  }
+  if(settle){
+    const pick=$('#f-who'),how=$('#f-mode'),amt=$('#f-amt'),acc=$(mine?'#f-from':'#f-to'),extra=$('#f-extra');
+    let touched=false;
+    const total=()=>(bals[pick.value]||0)+(extra&&cents(extra.value)||0);
+    const fill=()=>{
+      const full=how.value==='full';amt.readOnly=full;
+      if(full)amt.value=pick.value?plain(total()):'';
+      const row=open.find(([id])=>id===pick.value);
+      if(!row){$('#owing').textContent=mine?'Choose the loan and the amount fills in.':'Choose the person and the amount fills in.';return}
+      const x=history(type,row[0]);
+      $('#owing').textContent=(mine?'You owe '+row[1]+' ':row[1]+' owes you ')+fmt(total())+'.'+(x.first?(mine?' Borrowed on ':' Lent on ')+day(x.first)+'.':'')+(x.paid?' Last payment '+day(x.paid)+'.':'')+(row[2]?(mine?' Due ':' Expected ')+day(row[2])+'.':'');
+    };
+    const useAccount=()=>{if(touched)return;const a=history(type,pick.value).account;acc.value=a&&!isSav(cfg,a)?a:'mpesa'};
+    acc.onchange=()=>{touched=true};
+    pick.onchange=()=>{if(how.value==='part')amt.value='';useAccount();fill()};
+    how.onchange=()=>{if(how.value==='part')amt.value='';fill();if(how.value==='part')amt.focus()};
+    if(extra)extra.oninput=fill;
+    useAccount();fill();
+  }
+}
+const patch=(map,id,obj)=>{cfg={...cfg,[map]:{...cfg[map],[id]:{...(cfg[map]||{})[id],...obj}}};saveCfg({[map]:{[id]:obj}})};
+const need=s=>s.trim()?'':'Enter a name';
+const amountOr=(s,old=0)=>s.trim()===''?old:cents(s);
+function archive(map,id,why){return id?twoTap('Remove',()=>{if(why){$('.sheet [role=alert]').textContent=why;return}patch(map,id,{archived:true});$('.veil').remove();render()}):null}
+function accountForm(id){
+  const a=id?cfg.accounts[id]:{},bal=id?calc(cfg,txList(),month).bal[id]||0:0;
+  const use=select('What is this account for?','use',[['spend','Spending money'],['save','Savings']],id&&isSav(cfg,id)?'save':'spend');
+  sheet(id?a.name:'New account',[field('Name','name',a.name),use,money('Opening balance, before your first entry here','open',a.open),id?h('p',{class:'mute'},'The records show '+fmt(bal)+' in this account. To compare it with the real amount, use Reconcile now.'):null],f=>{
+    const open=amountOr(f.open);if(need(f.name))return need(f.name);if(open==null)return'Enter amounts as numbers';
+    if(!f.use)return'Choose what the account is for';
+    patch('accounts',id||uid(),{name:f.name.trim(),savings:f.use==='save',open});
+  },archive('accounts',id,id&&bal?'Move its '+fmt(bal)+' to another account first.':''));
+}
+function catForm(id){
+  const x=id?cfg.cats[id]:{};
+  sheet(id?x.name:'New category',[field('Name','name',x.name),id?null:select('Kind','kind',[['expense','Expense'],['income','Income']],'expense'),id?null:select('If it is an expense, it counts under','group',[['needs','Needs'],['wants','Wants']],'needs')],f=>{
+    if(need(f.name))return need(f.name);if(!id&&!f.kind)return'Choose the kind';patch('cats',id||uid(),{name:f.name.trim(),...(id?{}:{kind:f.kind,...(f.kind==='expense'?{group:f.group||'needs'}:{})})});
+  },id==='salary'||id==='fees'?null:archive('cats',id));
+}
+function startForm(){
+  const key=keyOf(cfg,today()),old=cfg.start&&cfg.start.key===key?cfg.start:null,held=calc(cfg,txList(),month).total;
+  const put=start=>{cfg={...cfg,start};saveCfg({start})};
+  sheet('Starting budget',[h('p',{class:'mute'},'Until your next salary, how much of the money you hold will you live on? You hold '+fmt(held)+' in M-Pesa, bank and cash. Only what you record from now on counts against it.'),
+    money('Amount (Ksh)','amt',old&&old.amt)],f=>{
+    const amt=cents(f.amt);if(!(amt>0))return'Enter an amount above 0';
+    if(amt>held&&!(old&&amt<=old.amt))return'You hold only '+fmt(held)+'.';
+    put(old?{...old,amt}:{key,amt,date:today(),at:Date.now()});
+  },old?twoTap('Remove',()=>{put(null);$('.veil').remove();render()}):null);
+}
+function splitForm(){
+  const x=splitOf(cfg);
+  sheet('Budget settings',[field('Needs %','needs',x.needs,{inputmode:'numeric'}),field('Wants %','wants',x.wants,{inputmode:'numeric'}),field('Savings %','save',x.save,{inputmode:'numeric'}),
+    field('Payday (day of the month; a weekend moves to Monday)','payday',cfg.payday||19,{inputmode:'numeric'}),select('Salary account','acct',names('accounts',salaryAcct(cfg),()=>true).filter(([id])=>!isSav(cfg,id)),salaryAcct(cfg))],f=>{
+    const pc=['needs','wants','save'].map(k=>Number(f[k].trim()||NaN)),day=Number(f.payday);
+    if(pc.some(v=>!Number.isInteger(v)||v<0)||pc[0]+pc[1]+pc[2]!==100)return'The three shares must be whole numbers that add up to 100';
+    if(!Number.isInteger(day)||day<1||day>28)return'Payday must be a day from 1 to 28';
+    if(!f.acct)return'Choose the salary account';
+    const next={payday:day,shares:{needs:pc[0],wants:pc[1],save:pc[2]},salaryAccount:f.acct};cfg={...cfg,...next};saveCfg(next);payKey=null;
+  });
+}
+function limitForm(id,key){
+  const x=cfg.cats[id],o=x.over?x.over[key]:null;
+  sheet(x.name+' budget',[select('Counts under','group',[['needs','Needs'],['wants','Wants']],groupOf(cfg,id)),money('Usual limit for each pay period','limit',x.limit),money('Limit for '+span(period(cfg,key))+' only (blank = usual)','over',o)],f=>{
+    if(!f.group)return'Choose Needs or Wants';
+    const limit=amountOr(f.limit),over=f.over.trim()===''?null:cents(f.over);if(limit==null||(f.over.trim()&&over==null))return'Enter amounts as numbers';
+    patch('cats',id,{group:f.group,limit,over:{...(x.over||{}),[key]:over}});
+  });
+}
+function goalForm(id){
+  const g=id?cfg.goals[id]:{};
+  sheet(id?g.name:'New goal',[field('Name','name',g.name),money('Target','target',g.target),money('Already saved before using this app','start',g.start),field('Target date (optional)','due',g.due,{type:'date'}),h('p',{class:'mute'},'Money already saved should also be in an account opening balance.')],f=>{
+    const target=amountOr(f.target),start=amountOr(f.start);if(need(f.name))return need(f.name);if(target==null||start==null)return'Enter amounts as numbers';patch('goals',id||uid(),{name:f.name.trim(),target,start,due:f.due});
+  },archive('goals',id));
+}
+function debtForm(id){
+  const d=id?cfg.debts[id]:{};
+  const pick=id?null:select('Lender','who',[...Object.entries(LENDERS),[OTHER,'A friend, trusted person or other lender']],'');
+  const nameBox=field('Name','name',d.name);
+  if(pick){const sel=pick.querySelector('select');nameBox.hidden=true;sel.onchange=()=>{nameBox.hidden=sel.value!==OTHER}}
+  sheet(id?d.name:'A loan I already have',[id&&statement('repay',id).rows.length?box('red','Payment record',null,statementTable('repay',id)):null,pick,nameBox,money(id?'Amount owed before you started recording it here':'Amount you owe today','start',d.start),money('Monthly repayment (optional)','monthly',d.monthly),field('Next due date (optional)','due',d.due,{type:'date'})],f=>{
+    const start=amountOr(f.start),monthly=amountOr(f.monthly);if(start==null||monthly==null)return'Enter amounts as numbers';
+    let key=id,nm=(f.name||'').trim();
+    if(!id){if(!f.who)return'Choose the lender';if(f.who!==OTHER){key=f.who;nm=LENDERS[key]}else{if(!nm)return'Type the name';key='n-'+uid()}
+      if(cfg.debts[key])return'This lender is already listed. Close this and use Edit on it.'}
+    if(!nm)return'Enter a name';
+    patch('debts',key,{name:nm,start,monthly,due:f.due,archived:false});
+  },archive('debts',id,id&&calc(cfg,txList(),month).debt[id]>0?'This debt is not cleared yet.':''));
+}
+function personForm(id){
+  const x=id?cfg.people[id]:{};
+  sheet(id?x.name:'Money already owed to me',[id&&statement('collect',id).rows.length?box('blue','Payment record',null,statementTable('collect',id)):null,field('Name of the person','name',x.name),money('Amount they owed before you started recording it here','start',x.start),field('Expected back by (optional)','due',x.due,{type:'date'})],f=>{
+    const start=amountOr(f.start);if(need(f.name))return need(f.name);if(start==null)return'Enter amounts as numbers';patch('people',id||'n-'+uid(),{name:f.name.trim(),start,due:f.due,archived:false});
+  },archive('people',id,id&&calc(cfg,txList(),month).owed[id]>0?'This person still owes you.':''));
+}
+function chargeForm(id,map='debts'){
+  const mine=map==='debts';
+  sheet('Interest or fee: '+cfg[map][id].name,[money(mine?'Amount added to what you owe':'Amount added to what they owe you','amt'),h('p',{class:'mute'},mine?'No money leaves an account until you repay.':'No money moves until they pay you.')],f=>{
+    const amt=cents(f.amt);if(!(amt>0))return'Enter an amount above 0';
+    patch(map,id,{charges:{...(cfg[map][id].charges||{}),[uid()]:{amt,date:today()}}});
+  });
+}
+function payForm(id){
+  const p=id?cfg.payroll[id]:{};
+  sheet(id?p.name:'New payroll scheme',[field('Scheme','name',p.name),money('Balance on latest statement','bal',p.bal),money('Deducted each month','monthly',p.monthly),field('Statement date','date',p.date,{type:'date'})],f=>{
+    const bal=amountOr(f.bal),monthly=amountOr(f.monthly);if(need(f.name))return need(f.name);if(bal==null||monthly==null)return'Enter amounts as numbers';patch('payroll',id||uid(),{name:f.name.trim(),bal,monthly,date:f.date});
+  },id?twoTap('Remove',()=>{patch('payroll',id,{gone:true});$('.veil').remove();render()}):null);
+}
+
+/* ---------- backup ---------- */
+function give(filename,data){dl.save({filename,data}).catch(e=>{if(e.code!=='declined'){failed='The file could not be saved here. Try in a web browser.';status()}})}
+function backup(){give('my-money-backup-'+today()+'.json',JSON.stringify({app:'my-money',v:1,config:cfg,transactions:Object.values(months).flatMap(m=>Object.values(m.items||{}))}))}
+function csv(){
+  const q=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['Date','Type','Category','Item or source','Purpose','From','To','Goal','Lender','Lent to','Amount (Ksh)','Note','Entered at','Timezone','Last edited']];
+  for(const t of sorted().reverse())rows.push([t.date,TYPES[kindOf(cfg,t)],t.cat&&name('cats',t.cat),t.item,t.why,t.from&&name('accounts',t.from),t.to&&name('accounts',t.to),t.goal&&name('goals',t.goal),t.debt&&name('debts',t.debt),t.person&&name('people',t.person),(t.amt/100).toFixed(2),t.note,new Date(t.at).toISOString(),t.tz,t.edited?new Date(t.edited).toISOString():'']);
+  give('my-money-'+today()+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'));
+}
+function restore(e){
+  const file=e.target.files[0];if(!file)return;
+  file.text().then(text=>{
+    let b;try{b=JSON.parse(text)}catch{b=null}
+    const good=b&&b.app==='my-money'&&b.config&&b.config.accounts&&b.config.cats&&Array.isArray(b.transactions)&&b.transactions.every(t=>t&&/^[\w-]+$/.test(t.id)&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&Number.isInteger(t.amt)&&TYPES[t.type]&&/^m-\d{4}-\d{2}(-\d+)?$/.test(t.doc));
+    if(!good){sheet('Cannot restore',[h('p',null,'This is not a Personal Finance Management System backup file.')],()=>'');return}
+    sheet('Restore backup',[h('p',null,'This brings back '+b.transactions.length+' entries and the settings in the file. Entries added since the backup are kept.')],()=>{
+      cfg=b.config;write('config',d=>d.set(b.config));
+      const by={};for(const t of b.transactions)(by[t.doc]=by[t.doc]||{})[t.id]=t;
+      for(const[id,items]of Object.entries(by))write(id,async d=>(await d.get()).exists?d.update({items}):d.set({items}));
+    });
+  });
+}
+
+/* ---------- shell ---------- */
+const TABS={home:['Home',home],activity:['Activity',activity],budget:['Budget',budget],savings:['Savings',savings],loans:['Loans',loans],reports:['Reports',reports],more:['More',more]};
+function render(){
+  if(!cfg||$('.veil'))return;
+  const c=calc(cfg,txList(),month),y=scrollY,focus=document.activeElement?.id;
+  $('#app').replaceChildren(h('div',{class:'top'},h('h1',null,'Personal Finance Management System'),h('span',{id:'status'})),h('div',null,TABS[tab][1](c)),
+    h('nav',null,Object.entries(TABS).map(([k,[l]])=>h('button',{type:'button','aria-current':k===tab?'page':null,onclick:()=>{tab=k;render();scrollTo(0,0)}},l))));
+  status();scrollTo(0,y);if(focus==='q'){const e=$('#q');if(e){e.focus()}}
+}
+const say=(title,text)=>$('#app').replaceChildren(h('h1',null,title),h('p',null,text));
+function welcome(){
+  const d=defaults();
+  const form=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();const f=Object.fromEntries(new FormData(form));
+      for(const id in d.accounts){const v=f[id].trim()===''?0:cents(f[id]);if(v==null){err.textContent='Enter amounts as numbers, or leave blank for zero.';return}d.accounts[id].open=v}
+      cfg=d;write('config',x=>x.set(d));render()}},
+    Object.entries(d.accounts).map(([id,a])=>money(a.name+' balance today (Ksh)',id)),
+    h('p',{class:'mute'},'Leave blank for zero. You can rename accounts later, for example Savings to your SACCO or money market fund.'));
+  const err=h('p',{class:'bad',role:'alert'});form.append(err,h('div',{class:'btns'},h('button',{type:'submit',class:'p'},'Start tracking')));
+  $('#app').replaceChildren(h('h1',null,'Personal Finance Management System'),h('p',null,'Enter what you have right now. Everything after this is recorded as it happens.'),form);
+}
+async function start(){
+  const[db,user,downloads]=await Promise.all(['db','user','downloads'].map(n=>window.claude?.use(n)));
+  const id=user&&await user.id();
+  if(!db||!id){say('Personal Finance Management System','Your records could not be opened here. Open this page from your own Claude account, signed in.');return}
+  if(!(await user.isOwner())){say('Private app','This app belongs to one person and cannot be used by anyone else.');return}
+  dl=downloads;col=db.collection('data/users/'+id);
+  const slow=setTimeout(()=>{if(!cfg)say('Personal Finance Management System','Your records cannot be reached yet. Check your internet. This page will open when the connection returns.')},10000);
+  col.onSnapshot(snap=>{
+    confirmed=!snap.metadata.fromCache;const next={};let c=null;
+    for(const d of snap.docs){if(d.id==='config')c=d.data();else if(d.id.startsWith('m-'))next[d.id]=d.data()}
+    if(c){clearTimeout(slow);cfg=c;months=next;
+      if(confirmed&&c.listv!==2){const add=additions(c);cfg={...c,listv:2,cats:{...c.cats,...add.cats},goals:{...c.goals,...add.goals}};saveCfg(add)}
+      render()}
+    else if(confirmed&&!cfg){clearTimeout(slow);if(!$('form'))welcome()}
+  },()=>{clearTimeout(slow);say('Personal Finance Management System','The connection to your records was lost. Close this page and open it again.')});
+}
+start();
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,setPersistence,browserLocalPersistence,browserSessionPersistence} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-auth.js';
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,collection,doc,getDoc,setDoc,deleteDoc,onSnapshot,terminate,clearIndexedDbPersistence} from 'https://www.gstatic.com/firebasejs/13.3.0/firebase-firestore.js';
+
+const box=document.getElementById('app');
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const screen=(...kids)=>box.replaceChildren(el('h1',{textContent:'Personal Finance Management System'}),...kids);
+const store={get:()=>{try{return localStorage.getItem('own')==='1'}catch{return false}},set:v=>{try{localStorage.setItem('own',v?'1':'0')}catch{}}};
+
+/* the app expects empty groups to leave what is stored untouched, and no undefined values */
+const clean=o=>JSON.parse(JSON.stringify(o));
+function prune(o){if(!o||typeof o!=='object'||Array.isArray(o))return o;
+  const r={};for(const[k,v]of Object.entries(o)){const x=prune(v);if(x&&typeof x==='object'&&!Array.isArray(x)&&!Object.keys(x).length)continue;r[k]=x}return r}
+
+if(!window.FIREBASE_CONFIG){screen(el('p',{textContent:'This website is not set up yet. Add your Firebase settings to the file, then upload it again.'}));}
+else{
+  const app=initializeApp(window.FIREBASE_CONFIG),auth=getAuth(app);
+  let db=null,opened=false;
+  function open(user){
+    opened=true;screen(el('p',{className:'mute',textContent:'Opening your records…'}));
+    db=initializeFirestore(app,{localCache:store.get()?persistentLocalCache({tabManager:persistentMultipleTabManager()}):memoryLocalCache()});
+    const col=path=>({
+      doc:id=>{const ref=doc(db,path,id);return{
+        get:()=>getDoc(ref).then(s=>({exists:s.exists(),data:()=>s.data()})),
+        set:d=>setDoc(ref,clean(d)),
+        update:d=>setDoc(ref,prune(clean(d)),{merge:true}),
+        delete:()=>deleteDoc(ref)}},
+      onSnapshot:(next,fail)=>onSnapshot(collection(db,path),{includeMetadataChanges:true},
+        s=>next({docs:s.docs.map(d=>({id:d.id,data:()=>d.data()})),metadata:{fromCache:s.metadata.fromCache}}),
+        e=>{if(e.code==='permission-denied')screen(el('p',{textContent:'Access was refused. Check that the database rules contain your own User UID.'}));else fail(e)})
+    });
+    window.signOutNow=async()=>{await signOut(auth);try{await terminate(db);await clearIndexedDbPersistence(db)}catch{}location.reload()};
+    window.__go({
+      db:{collection:col},
+      user:{id:async()=>user.uid,isOwner:async()=>true},
+      downloads:{save:async({filename,data})=>{const a=el('a',{href:URL.createObjectURL(new Blob([data])),download:filename});document.body.append(a);a.click();a.remove()}}
+    });
+  }
+  function signIn(){
+    const email=el('input',{type:'email',autocomplete:'username',required:true}),pass=el('input',{type:'password',autocomplete:'current-password',required:true});
+    const own=el('input',{type:'checkbox',checked:store.get()}),msg=el('p',{className:'bad',role:'alert'});
+    const form=el('form',{noValidate:true},
+      el('label',{},'Email',email),el('label',{},'Password',pass),
+      el('label',{className:'tick'},own,' This is my own device: keep me signed in'),msg,
+      el('div',{className:'btns'},el('button',{type:'submit',className:'p'},'Sign in'),
+        el('button',{type:'button',onclick:async()=>{if(!email.value){msg.textContent='Type your email first.';return}
+          try{await sendPasswordResetEmail(auth,email.value.trim())}catch{}msg.textContent='If that email has an account, a reset link has been sent.'}},'Forgot password')));
+    form.onsubmit=async e=>{e.preventDefault();msg.textContent='';
+      try{store.set(own.checked);await setPersistence(auth,own.checked?browserLocalPersistence:browserSessionPersistence);
+        await signInWithEmailAndPassword(auth,email.value.trim(),pass.value)}
+      catch(x){msg.textContent=x.code==='auth/network-request-failed'?'No internet connection.':x.code==='auth/too-many-requests'?'Too many tries. Wait a few minutes.':'Wrong email or password.'}};
+    screen(form);
+  }
+  onAuthStateChanged(auth,user=>{if(user){if(!opened)open(user)}else if(!opened)signIn()});
+}
+</script>
+</body></html>
