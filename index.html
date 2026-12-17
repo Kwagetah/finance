@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}label.tick input{width:auto}</style>
-<title>Personal Finance Management System</title>
+<title>My Money</title>
 <meta name="claude:search" content="A private personal finance tracker for phone and computer. Record income, expenses, transfers, savings and debts, set monthly budgets, reconcile accounts and see monthly reports. Amounts are in Kenya shillings.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
@@ -1252,7 +1252,7 @@ async function makeBackup(){
 }
 /* read and check a backup (a file or an automatic copy). Blank or damaged records are skipped, not fatal. */
 async function readBackup(b){
-  if(!b||b.app!=='my-money'||!b.config||typeof b.config!=='object'||!b.config.accounts||!b.config.cats||!Array.isArray(b.transactions))return{error:'This is not a Personal Finance Management System backup file.'};
+  if(!b||b.app!=='my-money'||!b.config||typeof b.config!=='object'||!b.config.accounts||!b.config.cats||!Array.isArray(b.transactions))return{error:'This is not a My Money backup file.'};
   if(b.sum&&b.sum!==await sha(JSON.stringify({config:b.config,transactions:b.transactions})))return{error:'This file has been changed or is damaged, so it was not used.'};
   const tx=[];let skipped=0;
   for(const t of b.transactions){
@@ -1435,7 +1435,7 @@ function openingScreen(){
       for(const id in spend){const v=(f[id]||'').trim()===''?0:cents(f[id]);if(v==null){err.textContent='Enter amounts as numbers, or leave blank for zero.';return}acc[id]={open:v}}
       cfg={...cfg,needOpen:false,accounts:Object.fromEntries(Object.entries(cfg.accounts).map(([id,a])=>[id,{...a,...(acc[id]||{})}]))};saveCfg({needOpen:false,accounts:acc});tab='home';render()}},
     Object.entries(spend).map(([id,a])=>money((a.name||(d.accounts[id]||{}).name||id)+' balance today (Ksh)',id)),err,h('div',{class:'btns'},h('button',{type:'submit',class:'p'},'Start afresh')));
-  $('#app').replaceChildren(h('h1',null,'Personal Finance Management System'),h('p',null,'Everything is cleared. Enter what you have right now.'),form,h('h3',null,'Cleared by mistake?'),h('label',null,'Restore from a backup file instead',h('input',{type:'file',accept:'.json,application/json',onchange:restore})),h('p',{class:'mute'},'Or bring back one of the automatic copies, including the safety copy made just before clearing:'),copiesBox());
+  $('#app').replaceChildren(h('h1',null,'My Money'),h('p',null,'Everything is cleared. Enter what you have right now.'),form,h('h3',null,'Cleared by mistake?'),h('label',null,'Restore from a backup file instead',h('input',{type:'file',accept:'.json,application/json',onchange:restore})),h('p',{class:'mute'},'Or bring back one of the automatic copies, including the safety copy made just before clearing:'),copiesBox());
 }
 /* ---------- shell ---------- */
 /* ---------- analysis tab: every chart is drawn from the entries and updates by itself ---------- */
@@ -1597,7 +1597,7 @@ function render(){
   if(cfg.needOpen){openingScreen();return}
   const c=calc(cfg,txList(),month),y=scrollY,focus=document.activeElement?.id;
   if(tab==='home'&&lastTab!=='home')flashAt=Date.now();lastTab=tab;
-  $('#app').replaceChildren(h('div',{class:'top'},h('h1',null,'Personal Finance Management System'),h('span',{id:'status'})),clockBar(),h('div',null,TABS[tab][1](c)),
+  $('#app').replaceChildren(h('div',{class:'top'},h('h1',null,'My Money'),h('span',{id:'status'})),clockBar(),h('div',null,TABS[tab][1](c)),
     h('nav',null,Object.entries(TABS).map(([k,[l]])=>h('button',{type:'button','aria-current':k===tab?'page':null,onclick:()=>{if(k==='home')flashAt=Date.now();tab=k;render();scrollTo(0,0)}},l))));
   status();scrollTo(0,y);if(focus==='q'){const e=$('#q');if(e){e.focus()}}
 }
@@ -1632,7 +1632,7 @@ function profileScreen(){
   const form=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();const r=readProfile(Object.fromEntries(new FormData(form)));if(typeof r==='string'){err.textContent=r;return}
       cfg={...cfg,profile:r};saveCfg({profile:r});render()}},profileFields({}));
   const err=h('p',{class:'bad',role:'alert'});form.append(err,h('div',{class:'btns'},h('button',{type:'submit',class:'p'},'Continue')));
-  $('#app').replaceChildren(h('h1',null,'Personal Finance Management System'),h('p',null,'First, your personal details.'),form);
+  $('#app').replaceChildren(h('h1',null,'My Money'),h('p',null,'First, your personal details.'),form);
 }
 function profileBox(){
   const p=cfg.profile||{},ini=((p.first||'?')[0]+(p.last||'')[0]).toUpperCase();
@@ -1652,16 +1652,16 @@ function welcome(){
     Object.entries(d.accounts).map(([id,a])=>money(a.name+' balance today (Ksh)',id)),
     h('p',{class:'mute'},'Leave blank for zero. Savings accounts are added later, when you save, so you always know where the money is.'));
   const err=h('p',{class:'bad',role:'alert'});form.append(err,h('div',{class:'btns'},h('button',{type:'submit',class:'p'},'Start tracking')));
-  $('#app').replaceChildren(h('h1',null,'Personal Finance Management System'),h('p',null,'Enter your details, then what you have right now. Everything after this is recorded as it happens.'),form);
+  $('#app').replaceChildren(h('h1',null,'My Money'),h('p',null,'Enter your details, then what you have right now. Everything after this is recorded as it happens.'),form);
 }
 async function start(){
   const[db,user,downloads]=await Promise.all(['db','user','downloads'].map(n=>window.claude?.use(n)));
   const id=user&&await user.id();
-  if(!db||!id){say('Personal Finance Management System','Your records could not be opened here. Open this page from your own Claude account, signed in.');return}
+  if(!db||!id){say('My Money','Your records could not be opened here. Open this page from your own Claude account, signed in.');return}
   if(!(await user.isOwner())){say('Private app','This app belongs to one person and cannot be used by anyone else.');return}
   try{acctEmail=(user.email&&await user.email())||''}catch(e){}
   dl=downloads;col=db.collection('data/users/'+id);try{bk=db.collection('data/users/'+id+'/bk/s')}catch(e){bk=null}
-  const slow=setTimeout(()=>{if(!cfg)say('Personal Finance Management System','Your records cannot be reached yet. Check your internet. This page will open when the connection returns.')},10000);
+  const slow=setTimeout(()=>{if(!cfg)say('My Money','Your records cannot be reached yet. Check your internet. This page will open when the connection returns.')},10000);
   col.onSnapshot(snap=>{
     confirmed=!snap.metadata.fromCache;const next={};let c=null;
     for(const d of snap.docs){if(d.id==='config')c=d.data();else if(d.id.startsWith('m-'))next[d.id]=d.data()}
@@ -1672,7 +1672,7 @@ async function start(){
       if(confirmed&&c.listv!==2){const add=additions(c);cfg={...cfg,listv:2,cats:{...cfg.cats,...add.cats},goals:{...cfg.goals,...add.goals}};saveCfg(add)}
       render()}
     else if(confirmed&&!cfg){clearTimeout(slow);if(!$('form'))welcome()}
-  },()=>{clearTimeout(slow);say('Personal Finance Management System','The connection to your records was lost. Close this page and open it again.')});
+  },()=>{clearTimeout(slow);say('My Money','The connection to your records was lost. Close this page and open it again.')});
 }
 start();
 </script>
@@ -1683,7 +1683,7 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,me
 
 const box=document.getElementById('app');
 const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
-const screen=(...kids)=>box.replaceChildren(el('h1',{textContent:'Personal Finance Management System'}),...kids);
+const screen=(...kids)=>box.replaceChildren(el('h1',{textContent:'My Money'}),...kids);
 const store={get:()=>{try{return localStorage.getItem('own')==='1'}catch{return false}},set:v=>{try{localStorage.setItem('own',v?'1':'0')}catch{}}};
 
 /* the app expects empty groups to leave what is stored untouched, and no undefined values */
