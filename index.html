@@ -737,10 +737,10 @@ function more(c){
     h('h2',null,'Removed items'),h('p',{class:'mute'},'Removed entries, goals, accounts and categories wait here for 7 days, then they are deleted for good.'),h('div',{class:'btns'},binButton()),
     h('h2',null,'Start afresh'),h('p',{class:'mute'},'Deletes all the entries you recorded, such as test data, so you can begin with real records. Your accounts, savings accounts and goals stay, with their balances back to zero. It asks for a password.'),h('div',{class:'btns'},btn('Clear all entry data',clearAllForm,'d'),btn('Change password',()=>pwSheet('change')),btn('Recovery code',()=>pwSheet('newcode'))),
     h('h2',null,'Account'),h('div',{class:'btns'},btn('Sign out',()=>{if(pending){failed='Not all changes are saved yet. Connect to the internet, then sign out.';status();return}window.signOutNow()},'d')),
-    h('h2',null,'Backup'),h('p',{class:'mute'},'Your records are copied automatically every day you open the app (the last 7 copies are kept), and a safety copy is made before every clear or restore. Also download a backup now and then and keep it somewhere safe.'),h('p',{class:'mute'},'Last downloaded backup: '+(cfg.lastBackup?new Date(cfg.lastBackup).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'never')+'.'),
+    h('h2',null,'Backup'),h('p',{class:'mute'},'Your records are copied automatically every day you open the app (one up-to-date copy), and a safety copy is made before every clear or restore. Also download a backup now and then and keep it somewhere safe.'),h('p',{class:'mute'},'Last downloaded backup: '+(cfg.lastBackup?new Date(cfg.lastBackup).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'never')+'.'),
     dl?h('div',{class:'btns'},btn('Download backup',backup,'p'),btn('Download spreadsheet (CSV)',csv)):h('p',{class:'warn'},'Downloads are not available in this view. Open the app in a web browser to export.'),
-    h('label',null,'Restore from a backup file',h('input',{type:'file',accept:'.json,application/json',onchange:restore})),
-    h('h3',null,'Automatic copies'),copiesBox(),h('p',{class:'mute small'},'Only the newest copy of each kind is kept, so the list stays short: one daily copy (updated every day), one made before clearing and one made before restoring.')];
+    h('label',null,'Restore from a backup file',h('input',{type:'file',accept:'.json,.mmbk,application/json',onchange:restore})),
+    ...mailBox(),h('h3',null,'Automatic copies'),copiesBox(),h('p',{class:'mute small'},'Only the newest copy of each kind is kept, so the list stays short: one daily copy (updated every day), one made before clearing and one made before restoring.')];
 }
 
 /* ---------- forms ---------- */
@@ -1287,6 +1287,14 @@ function restore(e){
   const file=e.target.files[0];if(!file)return;
   file.text().then(async text=>{
     let b;try{b=JSON.parse(text)}catch{b=null}
+    if(b&&b.app==='my-money-locked'){
+      sheet('Locked backup',[h('p',null,'This backup is locked. Type the backup password you chose.'),field('Backup password','lpw','',{type:'password',autocomplete:'off'})],f=>{
+        unlockText(b,(f.lpw||'').trim()).then(t=>readBackup(JSON.parse(t))).then(r=>{
+          if(r.error){toast(r.error);return}
+          sheet('Restore backup',[h('p',null,'This brings back '+r.tx.length+' entries and the settings in the file'+(r.at?' (backup made '+new Date(r.at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})+')':'')+'. Entries added since the backup are kept.')],()=>{applyRestore(r,'your file')})
+        }).catch(()=>toast('Wrong password, or the file is damaged.'));
+      });
+      return}
     const r=await readBackup(b);
     if(r.error){sheet('Cannot restore',[h('p',null,r.error)],()=>'');return}
     sheet('Restore backup',[h('p',null,'This brings back '+r.tx.length+' entries and the settings in the file'+(r.at?' (backup made '+new Date(r.at).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'})+')':'')+'. Entries added since the backup are kept.'),r.skipped?h('p',{class:'mute'},r.skipped+' blank or damaged records in the file were skipped.'):null],()=>{applyRestore(r,'your file')});
@@ -1315,6 +1323,72 @@ async function dailySnap(){
   if(!bk||!cfg||cfg.lastSnap===today()||!liveTx().length)return;
   try{await snapshot('Daily copy');cfg={...cfg,lastSnap:today()};saveCfg({lastSnap:today()})}catch(e){}
 }
+/* ---------- emailed backup (website only) ----------
+   A locked copy (AES-GCM, key from your backup password) is sent to your own sign-in email by your Google Apps Script.
+   The script checks your Firebase sign-in and can only email the address you signed in with. */
+let mailApi=null;
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function pwKey(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockText(text,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await pwKey(pw,salt),new TextEncoder().encode(text));
+  return JSON.stringify({app:'my-money-locked',v:1,salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+async function unlockText(w,pw){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(w.iv)},await pwKey(pw,unb64(w.salt)),unb64(w.data));return new TextDecoder().decode(pt)}
+const mailPw=()=>{try{return localStorage.getItem('mm.bkpw')||''}catch{return ''}};
+const mailSet=v=>{try{v?localStorage.setItem('mm.bkpw',v):localStorage.removeItem('mm.bkpw')}catch{}};
+const mailUrl=()=>(cfg.mail&&cfg.mail.url)||(mailApi&&mailApi.url)||'';
+async function emailBackup(kind){
+  const fail=msg=>{const mailLast={at:Date.now(),ok:false,kind,msg};cfg={...cfg,mailLast};saveCfg({mailLast});return{ok:false,msg}};
+  if(!mailApi)return{ok:false,msg:'Email backup works on the website only.'};
+  if(!mailUrl())return{ok:false,msg:'Add the backup address first.'};
+  const pw=mailPw();if(!pw)return{ok:false,msg:'Enter your backup password on this device first.'};
+  try{
+    const b=await makeBackup(),file=await lockText(JSON.stringify(b),pw),idToken=await mailApi.idToken(),date=today();
+    const res=await fetch(mailUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',
+      body:JSON.stringify({idToken,filename:'MyMoney-backup-'+date+'.mmbk',subject:'My Money backup '+date,entries:b.entries,kind,file})});
+    const j=await res.json();
+    if(!j.ok)return fail(j.error||'The backup service refused the request.');
+    const mailLast={at:Date.now(),ok:true,kind,to:j.to},mailOk=Date.now();cfg={...cfg,mailLast,mailOk,...(kind==='auto'?{mailDay:today()}:{})};saveCfg({mailLast,mailOk,...(kind==='auto'?{mailDay:today()}:{})});
+    return{ok:true,to:j.to}
+  }catch(e){return fail('Could not reach the backup service. Check your internet and the backup address.')}
+}
+async function autoMail(){
+  if(!mailApi||!cfg||!cfg.mail||!cfg.mail.on||!cfg.mail.check||!liveTx().length||cfg.mailDay===today()||!mailPw())return;
+  await emailBackup('auto')
+}
+function mailPwSheet(first){
+  sheet(first?'Set backup password':'Enter backup password',[
+    h('p',null,first?'This password locks every emailed backup. Only you can open it. Write it down: if you forget it, the emailed backups cannot be opened and nobody can recover it.':'Type the backup password you chose, so this device can lock the emailed backups.'),
+    field('Backup password','bpw','',{type:'password',autocomplete:'new-password'}),
+    first?field('Type it again','bpw2','',{type:'password',autocomplete:'new-password'}):null],f=>{
+    const pw=(f.bpw||'').trim();
+    if(pw.length<6)return'Use at least 6 characters.';
+    if(first&&pw!==(f.bpw2||'').trim())return'The two passwords do not match.';
+    (async()=>{
+      if(first){const salt=hex(crypto.getRandomValues(new Uint8Array(8))),check=await sha('chk'+salt+pw);mailSet(pw);const mail={...(cfg.mail||{}),salt,check};cfg={...cfg,mail};saveCfg({mail});toast('Backup password set on this device.')}
+      else{const ok=cfg.mail&&await sha('chk'+cfg.mail.salt+pw)===cfg.mail.check;if(ok){mailSet(pw);toast('Backup password saved on this device.')}else toast('That is not the backup password you set.')}
+      render()})();
+  });
+}
+function mailUrlSheet(){
+  sheet('Backup address',[h('p',null,'Paste the web app address from your Google Apps Script (it starts with https://script.google.com/).'),field('Address','murl',mailUrl(),{type:'url',inputmode:'url'})],f=>{
+    const u=(f.murl||'').trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return'That does not look like a Google Apps Script web app address (it ends with /exec).';
+    const mail={...(cfg.mail||{}),url:u};cfg={...cfg,mail};saveCfg({mail})});
+}
+function mailBox(){
+  if(!mailApi)return[];
+  const m=cfg.mail||{},l=cfg.mailLast,havePw=!!mailPw(),ready=!!(m.url||mailApi.url),T=at=>new Date(at).toLocaleString('en-KE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const st=l?(l.ok?'Last email backup: '+T(l.at)+(l.to?' to '+l.to:'')+'.':'Last try failed ('+T(l.at)+'): '+l.msg):'No email backup sent yet.';
+  const test=h('button',{type:'button',class:'p',onclick:async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';const r=await emailBackup('test');b.disabled=false;b.textContent='Send a test backup';toast(r.ok?'Test backup sent to '+r.to+'. Check your inbox (and Spam).':r.msg);render()}},'Send a test backup');
+  return[h('h3',null,'Email backup'),
+    h('p',{class:'mute'},'Every day you open the app, a locked copy of all your records is emailed to '+(acctEmail||'your sign-in email')+'. It is locked with your backup password, so only you can open it. To restore, use “Restore from a backup file” below with the emailed file.'),
+    h('p',{class:m.check&&havePw&&ready?'ok':'warn'},'Setup: '+(ready?'✓':'✗')+' address · '+(m.check?'✓':'✗')+' password set · '+(m.check&&havePw?'✓':'✗')+' password on this device · '+(m.on?'✓':'✗')+' automatic'),
+    h('div',{class:'btns'},mailApi.url?null:btn(ready?'Change backup address':'Add backup address',mailUrlSheet),btn(m.check?'Change backup password':'Set backup password',()=>mailPwSheet(true)),m.check&&!havePw?btn('Enter backup password',()=>mailPwSheet(false)):null),
+    h('div',{class:'btns'},test,btn(m.on?'Turn automatic email off':'Turn automatic email on',()=>{
+      if(!m.on&&!(ready&&m.check&&havePw)){toast('Finish the setup first: address, password, and the password on this device.');return}
+      const mail={...m,on:!m.on,since:Date.now()};cfg={...cfg,mail};saveCfg({mail});render()},m.on?'d':'')),
+    h('p',{class:l&&!l.ok?'bad':'mute'},st)]
+}
 async function restoreCopy(x){
   let str='';for(let i=0;i<x.n;i++){const d=await bk.doc(x.id+'-'+i).get();if(!d.exists)throw new Error('missing');str+=d.data().s}
   const r=await readBackup(JSON.parse(str));if(r.error){toast(r.error);return}
@@ -1332,7 +1406,9 @@ function copiesBox(){
   return det
 }
 const backupNudge=()=>{
-  if(!liveTx().length)return null;const last=cfg.lastBackup||0,days=Math.floor((Date.now()-last)/864e5);
+  if(!liveTx().length)return null;
+  if(mailApi&&cfg.mail&&cfg.mail.on){const since=cfg.mailOk||cfg.mail.since||0,d=Math.floor((Date.now()-since)/864e5);
+    if(since&&d>=2)return h('div',{class:'nudge',role:'status'},h('b',null,'No email backup for '+d+' days.'),' Go to More, then Email backup, and tap Send a test backup to see what is wrong.')}const last=cfg.lastBackup||0,days=Math.floor((Date.now()-last)/864e5);
   if(last&&days<7)return null;
   return h('div',{class:'nudge',role:'status'},h('b',null,last?'No downloaded backup for '+days+' days.':'You have not downloaded a backup yet.'),' Go to More, then Backup, and tap Download backup.')
 };
@@ -1435,7 +1511,7 @@ function openingScreen(){
       for(const id in spend){const v=(f[id]||'').trim()===''?0:cents(f[id]);if(v==null){err.textContent='Enter amounts as numbers, or leave blank for zero.';return}acc[id]={open:v}}
       cfg={...cfg,needOpen:false,accounts:Object.fromEntries(Object.entries(cfg.accounts).map(([id,a])=>[id,{...a,...(acc[id]||{})}]))};saveCfg({needOpen:false,accounts:acc});tab='home';render()}},
     Object.entries(spend).map(([id,a])=>money((a.name||(d.accounts[id]||{}).name||id)+' balance today (Ksh)',id)),err,h('div',{class:'btns'},h('button',{type:'submit',class:'p'},'Start afresh')));
-  $('#app').replaceChildren(h('h1',null,'My Money'),h('p',null,'Everything is cleared. Enter what you have right now.'),form,h('h3',null,'Cleared by mistake?'),h('label',null,'Restore from a backup file instead',h('input',{type:'file',accept:'.json,application/json',onchange:restore})),h('p',{class:'mute'},'Or bring back one of the automatic copies, including the safety copy made just before clearing:'),copiesBox());
+  $('#app').replaceChildren(h('h1',null,'My Money'),h('p',null,'Everything is cleared. Enter what you have right now.'),form,h('h3',null,'Cleared by mistake?'),h('label',null,'Restore from a backup file instead',h('input',{type:'file',accept:'.json,.mmbk,application/json',onchange:restore})),h('p',{class:'mute'},'Or bring back one of the automatic copies, including the safety copy made just before clearing:'),copiesBox());
 }
 /* ---------- shell ---------- */
 /* ---------- analysis tab: every chart is drawn from the entries and updates by itself ---------- */
@@ -1660,6 +1736,7 @@ async function start(){
   if(!db||!id){say('My Money','Your records could not be opened here. Open this page from your own Claude account, signed in.');return}
   if(!(await user.isOwner())){say('Private app','This app belongs to one person and cannot be used by anyone else.');return}
   try{acctEmail=(user.email&&await user.email())||''}catch(e){}
+  try{mailApi=(await window.claude?.use('mail'))||null}catch(e){mailApi=null}
   dl=downloads;col=db.collection('data/users/'+id);try{bk=db.collection('data/users/'+id+'/bk/s')}catch(e){bk=null}
   const slow=setTimeout(()=>{if(!cfg)say('My Money','Your records cannot be reached yet. Check your internet. This page will open when the connection returns.')},10000);
   col.onSnapshot(snap=>{
@@ -1667,7 +1744,7 @@ async function start(){
     for(const d of snap.docs){if(d.id==='config')c=d.data();else if(d.id.startsWith('m-'))next[d.id]=d.data()}
     if(c){clearTimeout(slow);cfg=c;months=next;
       if(confirmed&&!sweptBin){sweptBin=true;setTimeout(sweepBin,6000)}
-      if(confirmed&&!snapTried){snapTried=true;setTimeout(dailySnap,8000)}
+      if(confirmed&&!snapTried){snapTried=true;setTimeout(dailySnap,8000);setTimeout(autoMail,14000)}
       if(confirmed&&c.mustOn==null){cfg={...cfg,mustOn:Date.now()};saveCfg({mustOn:cfg.mustOn})}
       if(confirmed&&c.listv!==2){const add=additions(c);cfg={...cfg,listv:2,cats:{...cfg.cats,...add.cats},goals:{...cfg.goals,...add.goals}};saveCfg(add)}
       render()}
@@ -1713,6 +1790,7 @@ else{
     window.__go({
       db:{collection:col},
       user:{id:async()=>user.uid,email:async()=>user.email||'',isOwner:async()=>true},
+      mail:{url:(window.FIREBASE_CONFIG&&window.FIREBASE_CONFIG.backupUrl)||'',idToken:()=>user.getIdToken()},
       downloads:{save:async({filename,data})=>{const a=el('a',{href:URL.createObjectURL(new Blob([data])),download:filename});document.body.append(a);a.click();a.remove()}}
     });
   }
