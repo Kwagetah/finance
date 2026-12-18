@@ -1360,7 +1360,7 @@ async function emailBackup(kind,per){
   try{
     const b=await makeBackup(),file=await lockText(JSON.stringify(b),pw),idToken=await mailApi.idToken(),date=today();
     const res=await fetch(mailUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',
-      body:JSON.stringify({idToken,filename:'MyMoney-backup-'+date+'.mmbk',subject:'My Money backup · '+(per?'pay period '+dayTxt(per.start)+' – '+dayTxt(per.end)+' '+per.end.slice(0,4):date),entries:b.entries,kind,file})});
+      body:JSON.stringify({idToken,to:(cfg.mail&&cfg.mail.to)||'',filename:'MyMoney-backup-'+date+'.mmbk',subject:'My Money backup · '+(per?'pay period '+dayTxt(per.start)+' – '+dayTxt(per.end)+' '+per.end.slice(0,4):date),entries:b.entries,kind,file})});
     const j=await res.json();
     if(!j.ok)return fail(j.error||'The backup service refused the request.');
     const mailLast={at:Date.now(),ok:true,kind,to:j.to},mailOk=Date.now();cfg={...cfg,mailLast,mailOk,...(per?{mailPer:per.key}:{})};saveCfg({mailLast,mailOk,...(per?{mailPer:per.key}:{})});
@@ -1386,6 +1386,16 @@ function mailPwSheet(first){
       render()})();
   });
 }
+const EMAIL_RE=/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[A-Za-z]{2,}$/;
+function mailToSheet(){
+  const cur=(cfg.mail&&cfg.mail.to)||'';
+  sheet('Send backups to',[h('p',null,'Locked backups go to this address. Leave it empty to use your sign-in email ('+(acctEmail||'?')+'). Check the spelling carefully: a wrong address would send your backup to someone else (it is locked, but still).'),
+    field('Email address','mto',cur,{type:'email',inputmode:'email',autocomplete:'off'}),field('Type it again','mto2',cur,{type:'email',inputmode:'email',autocomplete:'off'})],f=>{
+    const a=(f.mto||'').trim().toLowerCase(),b=(f.mto2||'').trim().toLowerCase();
+    if(a&&!EMAIL_RE.test(a))return'That does not look like an email address.';
+    if(a!==b)return'The two addresses do not match.';
+    const mail={...(cfg.mail||{}),to:a};cfg={...cfg,mail};saveCfg({mail});toast(a?'Backups will go to '+a+'. Send a test backup to check.':'Backups will go to your sign-in email.')});
+}
 function mailUrlSheet(){
   sheet('Backup address',[h('p',null,'Paste the web app address from your Google Apps Script (it starts with https://script.google.com/).'),field('Address','murl',mailUrl(),{type:'url',inputmode:'url'})],f=>{
     const u=(f.murl||'').trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u))return'That does not look like a Google Apps Script web app address (it ends with /exec).';
@@ -1397,9 +1407,9 @@ function mailBox(){
   const st=l?(l.ok?'Last email backup: '+T(l.at)+(l.to?' to '+l.to:'')+'.':'Last try failed ('+T(l.at)+'): '+l.msg):'No email backup sent yet.';
   const test=h('button',{type:'button',class:'p',onclick:async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';const r=await emailBackup('test');b.disabled=false;b.textContent='Send a test backup';toast(r.ok?'Test backup sent to '+r.to+'. Check your inbox (and Spam).':r.msg);render()}},'Send a test backup');
   return[h('h3',null,'Email backup'),
-    h('p',{class:'mute'},'Once a month, on the last day of your pay period (the day before payday), a locked copy of all your records is emailed to '+(acctEmail||'your sign-in email')+'. If you do not open the app that day, it is sent the next time you open it. It is locked with your backup password, so only you can open it. To restore, use “Restore from a backup file” below with the emailed file.'),
+    h('p',{class:'mute'},'Once a month, on the last day of your pay period (the day before payday), a locked copy of all your records is emailed to '+((m.to)||acctEmail||'your sign-in email')+'. If you do not open the app that day, it is sent the next time you open it. It is locked with your backup password, so only you can open it. To restore, use “Restore from a backup file” below with the emailed file.'),
     h('p',{class:m.check&&havePw&&ready?'ok':'warn'},'Setup: '+(ready?'✓':'✗')+' address · '+(m.check?'✓':'✗')+' password set · '+(m.check&&havePw?'✓':'✗')+' password on this device · '+(m.on?'✓':'✗')+' automatic'),
-    h('div',{class:'btns'},mailApi.url?null:btn(ready?'Change backup address':'Add backup address',mailUrlSheet),btn(m.check?'Change backup password':'Set backup password',()=>mailPwSheet(true)),m.check&&!havePw?btn('Enter backup password',()=>mailPwSheet(false)):null),
+    h('div',{class:'btns'},mailApi.url?null:btn(ready?'Change backup address':'Add backup address',mailUrlSheet),btn(m.check?'Change backup password':'Set backup password',()=>mailPwSheet(true)),btn(m.to?'Change email address':'Choose another email address',mailToSheet),m.check&&!havePw?btn('Enter backup password',()=>mailPwSheet(false)):null),
     h('div',{class:'btns'},test,btn(m.on?'Turn automatic email off':'Turn automatic email on',()=>{
       if(!m.on&&!(ready&&m.check&&havePw)){toast('Finish the setup first: address, password, and the password on this device.');return}
       const mail={...m,on:!m.on,since:Date.now()};cfg={...cfg,mail};saveCfg({mail});render()},m.on?'d':'')),
