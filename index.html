@@ -1337,7 +1337,12 @@ async function unlockText(w,pw){const pt=await crypto.subtle.decrypt({name:'AES-
 const mailPw=()=>{try{return localStorage.getItem('mm.bkpw')||''}catch{return ''}};
 const mailSet=v=>{try{v?localStorage.setItem('mm.bkpw',v):localStorage.removeItem('mm.bkpw')}catch{}};
 const mailUrl=()=>(cfg.mail&&cfg.mail.url)||(mailApi&&mailApi.url)||'';
-async function emailBackup(kind){
+/* the monthly email is due on the last day of the pay period (the day before payday). If that day was missed, it is sent the next time the app is opened. */
+function mailDue(){
+  const K=keyOf(cfg,today()),pe=period(cfg,K),T=today()===pe.end?K:shift(K,-1);return{key:T,pe:period(cfg,T)}
+}
+const dayTxt=d=>new Date(d+'T12:00').toLocaleDateString('en-KE',{day:'numeric',month:'short'});
+async function emailBackup(kind,per){
   const fail=msg=>{const mailLast={at:Date.now(),ok:false,kind,msg};cfg={...cfg,mailLast};saveCfg({mailLast});return{ok:false,msg}};
   if(!mailApi)return{ok:false,msg:'Email backup works on the website only.'};
   if(!mailUrl())return{ok:false,msg:'Add the backup address first.'};
@@ -1345,16 +1350,17 @@ async function emailBackup(kind){
   try{
     const b=await makeBackup(),file=await lockText(JSON.stringify(b),pw),idToken=await mailApi.idToken(),date=today();
     const res=await fetch(mailUrl(),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',
-      body:JSON.stringify({idToken,filename:'MyMoney-backup-'+date+'.mmbk',subject:'My Money backup '+date,entries:b.entries,kind,file})});
+      body:JSON.stringify({idToken,filename:'MyMoney-backup-'+date+'.mmbk',subject:'My Money backup · '+(per?'pay period '+dayTxt(per.start)+' – '+dayTxt(per.end)+' '+per.end.slice(0,4):date),entries:b.entries,kind,file})});
     const j=await res.json();
     if(!j.ok)return fail(j.error||'The backup service refused the request.');
-    const mailLast={at:Date.now(),ok:true,kind,to:j.to},mailOk=Date.now();cfg={...cfg,mailLast,mailOk,...(kind==='auto'?{mailDay:today()}:{})};saveCfg({mailLast,mailOk,...(kind==='auto'?{mailDay:today()}:{})});
+    const mailLast={at:Date.now(),ok:true,kind,to:j.to},mailOk=Date.now();cfg={...cfg,mailLast,mailOk,...(per?{mailPer:per.key}:{})};saveCfg({mailLast,mailOk,...(per?{mailPer:per.key}:{})});
     return{ok:true,to:j.to}
   }catch(e){return fail('Could not reach the backup service. Check your internet and the backup address.')}
 }
 async function autoMail(){
-  if(!mailApi||!cfg||!cfg.mail||!cfg.mail.on||!cfg.mail.check||!liveTx().length||cfg.mailDay===today()||!mailPw())return;
-  await emailBackup('auto')
+  if(!mailApi||!cfg||!cfg.mail||!cfg.mail.on||!cfg.mail.check||!liveTx().length||!mailPw())return;
+  const d=mailDue();if(cfg.mailPer===d.key)return;
+  await emailBackup('auto',{...d.pe,key:d.key})
 }
 function mailPwSheet(first){
   sheet(first?'Set backup password':'Enter backup password',[
@@ -1381,7 +1387,7 @@ function mailBox(){
   const st=l?(l.ok?'Last email backup: '+T(l.at)+(l.to?' to '+l.to:'')+'.':'Last try failed ('+T(l.at)+'): '+l.msg):'No email backup sent yet.';
   const test=h('button',{type:'button',class:'p',onclick:async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Sending…';const r=await emailBackup('test');b.disabled=false;b.textContent='Send a test backup';toast(r.ok?'Test backup sent to '+r.to+'. Check your inbox (and Spam).':r.msg);render()}},'Send a test backup');
   return[h('h3',null,'Email backup'),
-    h('p',{class:'mute'},'Every day you open the app, a locked copy of all your records is emailed to '+(acctEmail||'your sign-in email')+'. It is locked with your backup password, so only you can open it. To restore, use “Restore from a backup file” below with the emailed file.'),
+    h('p',{class:'mute'},'Once a month, on the last day of your pay period (the day before payday), a locked copy of all your records is emailed to '+(acctEmail||'your sign-in email')+'. If you do not open the app that day, it is sent the next time you open it. It is locked with your backup password, so only you can open it. To restore, use “Restore from a backup file” below with the emailed file.'),
     h('p',{class:m.check&&havePw&&ready?'ok':'warn'},'Setup: '+(ready?'✓':'✗')+' address · '+(m.check?'✓':'✗')+' password set · '+(m.check&&havePw?'✓':'✗')+' password on this device · '+(m.on?'✓':'✗')+' automatic'),
     h('div',{class:'btns'},mailApi.url?null:btn(ready?'Change backup address':'Add backup address',mailUrlSheet),btn(m.check?'Change backup password':'Set backup password',()=>mailPwSheet(true)),m.check&&!havePw?btn('Enter backup password',()=>mailPwSheet(false)):null),
     h('div',{class:'btns'},test,btn(m.on?'Turn automatic email off':'Turn automatic email on',()=>{
@@ -1408,7 +1414,7 @@ function copiesBox(){
 const backupNudge=()=>{
   if(!liveTx().length)return null;
   if(mailApi&&cfg.mail&&cfg.mail.on){const since=cfg.mailOk||cfg.mail.since||0,d=Math.floor((Date.now()-since)/864e5);
-    if(since&&d>=2)return h('div',{class:'nudge',role:'status'},h('b',null,'No email backup for '+d+' days.'),' Go to More, then Email backup, and tap Send a test backup to see what is wrong.')}const last=cfg.lastBackup||0,days=Math.floor((Date.now()-last)/864e5);
+    if(since&&d>=36)return h('div',{class:'nudge',role:'status'},h('b',null,'No email backup for '+d+' days.'),' Go to More, then Email backup, and tap Send a test backup to see what is wrong.')}const last=cfg.lastBackup||0,days=Math.floor((Date.now()-last)/864e5);
   if(last&&days<7)return null;
   return h('div',{class:'nudge',role:'status'},h('b',null,last?'No downloaded backup for '+days+' days.':'You have not downloaded a backup yet.'),' Go to More, then Backup, and tap Download backup.')
 };
