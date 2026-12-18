@@ -269,7 +269,9 @@ function mustList(c,txs){
     if(t.type==='income'&&t.cat==='salary'&&t.at>=(c.mustOn||Infinity)){const k=payKeyOf(c,t.date),x=by[k]||(by[k]={sal:0,from:t.to});x.sal+=t.amt;x.from=t.to}
     if(t.must&&t.type==='savings')got[t.must]=(got[t.must]||0)+t.amt;
   }
-  return Object.keys(by).sort().map(k=>{const need=Math.round(by[k].sal*splitOf(c,k).save/100),paid=got[k]||0;return{key:k,sal:by[k].sal,need,paid,left:need-paid,from:by[k].from}}).filter(x=>x.left>0);
+  /* a saving tagged with an old period name (the payday was changed afterwards) still counts for the period its date falls in */
+  const strays=txs.filter(t=>t.must&&t.type==='savings'&&!by[t.must]);
+  return Object.keys(by).sort().map(k=>{const pe=period(c,k),need=Math.round(by[k].sal*splitOf(c,k).save/100),paid=(got[k]||0)+strays.filter(t=>t.date>=pe.start&&t.date<=pe.end).reduce((a,t)=>a+t.amt,0);return{key:k,sal:by[k].sal,need,paid,left:need-paid,from:by[k].from}}).filter(x=>x.left>0);
 }
 /* 'over' above the limit, 'near' from 80% */
 const level=(used,limit)=>used>limit?'over':limit>0&&used>=limit*0.8?'near':'';
@@ -1131,12 +1133,20 @@ function catForm(id){
     if(need(f.name))return need(f.name);if(!id&&!f.kind)return'Choose the kind';patch('cats',id||uid(),{name:f.name.trim(),...(id?(x.kind==='expense'?{group:f.group||groupOf(cfg,id)}:{}):{kind:f.kind,...(f.kind==='expense'?{group:f.group||'needs'}:{})})});
   },id==='salary'||id==='fees'?null:archive('cats',id));
 }
-/* salary has one shape: from the employer, into Bank or Sacco */
+/* accounts salary can be paid into: Bank first (the default), then every other spending account; Sacco can be added on the spot */
+function payOptions(cur){
+  const o=live(cfg.accounts).filter(([id])=>!isSav(cfg,id)).map(([id,a])=>[id,a.name]);
+  if(cur&&cfg.accounts[cur]&&!o.some(x=>x[0]===cur))o.push([cur,cfg.accounts[cur].name]);
+  if(!o.some(x=>x[0]==='sacco'))o.push(['sacco','Sacco']);
+  if(!o.some(x=>x[0]==='bank'))o.unshift(['bank','Bank']);
+  return[...o.filter(x=>x[0]==='bank'),...o.filter(x=>x[0]!=='bank')];
+}
+/* salary has one shape: from the employer, into the account you choose (Bank by default) */
 function salaryForm(old){
-  const to=select('Paid into','to',[['bank','Bank'],['sacco','Sacco']],old?old.to:(salaryAcct(cfg)==='sacco'?'sacco':'bank'));
+  const to=select('Paid into','to',payOptions(old&&old.to),old?old.to:salaryAcct(cfg));
   sheet(old?'Correct salary':'Record salary',[h('p',{class:'mute'},'Paid by your employer.'),money('Salary received (Ksh)','amt',old&&old.amt),field('Date','date',old?old.date:today(),{type:'date'}),to,field('Note (optional)','note',old&&old.note)],f=>{
     const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,now=Date.now();
-    if(f.to!=='bank'&&f.to!=='sacco')return'Choose Bank or Sacco';
+    if(!payOptions(old&&old.to).some(x=>x[0]===f.to))return'Choose the account the salary was paid into';
     const t={type:'income',date:f.date,amt:cents(f.amt),cat:'salary',item:'Employer',why:'',from:'',to:f.to,goal:'',debt:'',person:'',note:(f.note||'').trim()};
     const rec=cfg.accounts[f.to]?null:{name:'Sacco'};
     const known=rec?{...cfg,accounts:{...cfg.accounts,[f.to]:rec}}:cfg;
@@ -1175,7 +1185,7 @@ function payForm2(){
   const k=keyOf(cfg,today()),M=shift(k,1),pm=period(cfg,M),now=payDay(cfg,+M.slice(0,4),+M.slice(5,7)-1);
   sheet('Payday and salary account',[field('Payday (day of the month, 1 to 28; a weekend moves to Monday)','payday',now,{inputmode:'numeric'}),
     h('p',{class:'mute'},'A new payday starts from the next one, '+shortDay(pm.start)+'. Earlier pay periods stay as they were.'),
-    select('Salary account','acct',[['bank','Bank'],['sacco','Sacco']],salaryAcct(cfg))],f=>{
+    select('Salary account','acct',payOptions(salaryAcct(cfg)),salaryAcct(cfg))],f=>{
     const day=Number(f.payday);
     if(!Number.isInteger(day)||day<1||day>28)return'Payday must be a day from 1 to 28';
     if(!f.acct)return'Choose the salary account';
@@ -1692,7 +1702,7 @@ function mustRows(p){
   if(!due.some(m=>m.key===p.key)&&p.salary)rows.push(h('div',null,h('b',null,'Compulsory saving: '+fmt(Math.round(p.salary*p.groups.save.pct/100))),' ('+p.groups.save.pct+'% of your salary) to the Emergency fund. Saved.'));
   const other=p.base-p.salary;
   if(other>0){
-    const need=Math.round(other*p.groups.save.pct/100),got=txList().filter(t=>t.type==='savings'&&t.opt===p.key).reduce((a,t)=>a+t.amt,0),left=need-got;
+    const need=Math.round(other*p.groups.save.pct/100),got=txList().filter(t=>t.type==='savings'&&t.opt&&(t.opt===p.key||(t.date>=p.start&&t.date<=p.end))).reduce((a,t)=>a+t.amt,0),left=need-got;
     rows.push(left>0?h('div',{class:'opt'},h('div',null,h('div',null,'Other income of '+fmt(other)+': worth saving '+fmt(left)+(got?' more':'')+'.'),h('div',{class:'mute'},'Your choice. Any goal, all or part.')),
         btn('Save',()=>entry('savings',null,{goal:'emergency',amt:left,opt:{key:p.key,left},date:today()}),'s')):h('div',{class:'mute'},'Other income of '+fmt(other)+': the '+fmt(need)+' worth saving is saved.'));
   }
