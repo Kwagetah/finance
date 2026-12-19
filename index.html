@@ -53,7 +53,10 @@ p{margin:8px 0}
 .copies{border:2px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:10px}.copies summary{padding:12px 14px;font-weight:700;cursor:pointer}.copies[open] summary{border-bottom:1px solid var(--line)}
 .wt small{color:var(--mute);font-size:12px}
 @media (prefers-reduced-motion:reduce){.box.wallet.flash>header::before,.box.wallet.flash::after{animation:none;opacity:0}}
-.safe{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--vtint);border:1px solid var(--violet)}
+
+.bgwrap{display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}.bgt{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--card);min-width:0}.bgt.first{border-color:var(--violet);background:var(--vtint)}.bgt.extra{background:var(--btint);border-color:var(--blue)}.bgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bgn b{font:700 16px var(--head)}.bgv{text-align:right}.bgv b{font:800 16px var(--head)}.bgs{font-size:13px;color:var(--mute)}.bgt .bar{margin-top:0}.bgcap{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.segbar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;margin:6px 0}.segbar i{display:block;min-width:4px}.seglg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.seglg em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.safe{display:flex;flex-direction:column;gap:2px;margin:12px;padding:12px 14px;border-radius:12px;background:var(--vtint);border:1.5px solid var(--violet)}.bigsafe{font:800 28px/1.15 var(--head);color:var(--violet)}.alerts{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px}.al{padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;border-left:4px solid currentColor;background:color-mix(in srgb,currentColor 10%,var(--card))}.bgempty{display:flex;flex-direction:column;gap:8px}
+#terms{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}.tchead{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:var(--vtint);border:1.5px solid var(--violet)}.tchead b{font:800 20px var(--head);color:var(--violet)}.tcdrop{border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.tcdrop summary{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;font:700 16px var(--head);list-style:none}.tcdrop summary::-webkit-details-marker{display:none}.tcdrop summary::after{content:"▾";margin-left:auto;padding-left:8px}.tcdrop[open] summary::after{content:"▴"}.tcdrop small{font-weight:500;color:var(--mute)}.tcprog{height:4px;background:var(--line)}.tcprog i{display:block;height:100%;width:0;background:var(--violet);transition:width .15s}.tcbox{max-height:52vh;overflow-y:auto;padding:4px 14px 14px;-webkit-overflow-scrolling:touch;line-height:1.5}.tcbox.static{max-height:55vh;border:1.5px solid var(--line);border-radius:10px;margin:8px 0}.tcs h3{font:700 15px var(--head);margin:14px 0 4px}.tcs p{margin:4px 0;font-size:14px}.tchint{margin:0;font-size:13px;color:var(--mute);font-weight:600}.tchint.ok{color:var(--green)}.tcok{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-weight:600}.tcok input{width:22px;height:22px;flex:none;margin:1px 0 0}.tcok input:disabled+span{opacity:.5}
+button:disabled{opacity:.4;cursor:not-allowed}
 .sugwrap{position:relative}.sug{margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}.sug li.typed{font-style:italic;border-bottom:1px solid var(--line)}.sug li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}.sug li:hover,.sug li.on{background:var(--vtint)}
 .rcode{font:700 24px ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;padding:16px;margin:12px 0;border:2px dashed var(--violet);border-radius:10px;user-select:all}.linkbtn{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}
 .who{display:flex;align-items:center;gap:10px;background:var(--accent);color:var(--on);border-radius:14px;padding:14px;margin:0 0 12px}
@@ -210,6 +213,7 @@ const EARLY=5,LATE=7;
 /* usual payday of a month (m counts from 0) */
 const payDay=(cfg,y,m)=>{const d0=new Date(y,m,1),k=d0.getFullYear()+'-'+pad(d0.getMonth()+1);let day=cfg.payday||19;for(const e of cfg.paydayLog||[])if(e.from<=k)day=e.day;return day};
 function payday(cfg,y,m){const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(payDay(cfg,y,m),last),12)}
+let termsRec=null;
 let salC={ref:null,dates:[]};
 const salaryDates=()=>{if(salC.ref!==months){const d=[];for(const m of Object.values(months))for(const t of Object.values((m&&m.items)||{}))if(t&&!t.del&&!t.purged&&t.type==='income'&&t.cat==='salary'&&t.date&&Number.isInteger(t.amt))d.push(t.date);d.sort();salC={ref:months,dates:d}}return salC.dates};
 function salaryStart(cfg,key){
@@ -567,33 +571,53 @@ function warnings(p){
 }
 /* green within budget, amber from 80%, red over */
 const meter=(used,limit)=>h('div',{class:'bar thick',style:'--c:var(--'+({over:'red',near:'warn'}[level(used,limit)]||'green')+')'},h('i',{style:'width:'+Math.min(100,limit>0?used/limit*100:used>0?100:0)+'%'}));
-function splitTable(p){
-  const rows=Object.entries(p.groups).map(([g,x])=>{
-    const isSave=g==='save',set=p.base>0,l=isSave||!set?'':level(x.used,x.limit);
-    const per=set&&!isSave&&p.days&&x.left>0?'About '+num(Math.floor(x.left/p.days/100)*100)+' a day':'';
-    const note=isSave&&set?(x.left>0?num(x.left)+' still to save':'Target reached'):per;
-    const cls=l==='over'?'red':l==='near'?'warn':isSave?'blue':'';
-    return tr([[h('div',null,GROUPS[g]+' '+x.pct+'%'),isSave?h('div',{class:'bar thick',style:'--c:var(--blue)'},h('i',{style:'width:'+Math.max(0,Math.min(100,x.limit?x.used/x.limit*100:0))+'%'})):set?meter(x.used,x.limit):null,note?h('div',{class:'mute'},note):null],
-      set?num(x.limit):'–',num(x.used),set?h('b',{class:cls},isSave?num(Math.max(0,x.left)):num(x.left)):'–'],()=>{tab='budget';render()});
-  });
-  if((p.loans||p.lentOut)&&p.base)rows.unshift(tr([[h('div',null,'Loans and lending first'),h('div',{class:'mute'},[p.loansDone?'paid '+num(p.loansDone):'',p.reserve?'set aside '+num(p.reserve):'',p.lentOut?'lent '+num(p.lentOut):''].filter(Boolean).join(', '))],'–',num(p.loans+p.lentOut),'–']));
-  return h('table',{class:'ledger recon'},h('thead',null,h('tr',null,['Group','Limit','Used','Left'].map(x=>h('th',null,x)))),h('tbody',null,rows));
-}
 const safeNow=p=>Math.min(p.spendable,Math.max(0,calc(cfg,txList(),month).total-Math.max(0,p.groups.save.left)));
+const SEGC={first:'var(--violet)',needs:'var(--g0)',wants:'var(--org)',save:'var(--blue)'};
+/* one stacked bar: how the pay is shared between loans and lending (taken first), needs, wants and savings */
+function payBar(p){
+  const first=p.loans+p.lentOut,segs=[['first','Loans and lending',first],['needs','Needs',p.groups.needs.limit],['wants','Wants',p.groups.wants.limit],['save','Savings',p.groups.save.limit]].filter(x=>x[2]>0);
+  if(!segs.length)return null;
+  return h('div',{class:'pad'},h('div',{class:'bgcap'},'Where this pay goes'),
+    h('div',{class:'segbar',role:'img','aria-label':segs.map(x=>x[1]+' '+fmt(x[2])).join(', ')},segs.map(([k,,v])=>h('i',{style:'flex:'+v+' 1 0;background:'+SEGC[k]}))),
+    h('div',{class:'seglg'},segs.map(([k,n,v])=>h('span',null,h('em',{style:'background:'+SEGC[k]}),n+' ',h('b',null,fmt(v))))));
+}
+/* what is taken off the pay before the limits are worked out */
+function firstTile(p){
+  if(!(p.loans||p.lentOut)||!p.base)return null;
+  const lines=[
+    p.loansDone?h('div',null,'Loans paid this pay: ',h('b',null,fmt(p.loansDone)),p.interest?h('span',{class:'mute'},' (includes '+fmt(p.interest)+' interest and fees)'):null):null,
+    p.reserve?h('div',null,'Set aside for loans due: ',h('b',null,fmt(p.reserve)),h('div',{class:'mute'},p.reserveList.map(x=>x.name+' '+fmt(x.amt)+' by '+shortDay(x.due)).join(', '))):null,
+    p.lentOut?h('div',null,'Lent out this pay: ',h('b',null,fmt(p.lentOut)),h('span',{class:'mute'},' (comes back as spendable money when paid back)')):null];
+  return h('div',{class:'bgt first'},h('div',{class:'bgh'},h('div',{class:'bgn'},h('b',null,'Taken first')),h('div',{class:'bgv'},h('b',null,fmt(p.loans+p.lentOut)))),
+    h('div',{class:'bgs'},'Taken off your pay before the limits, so it is not counted as Needs or Wants.'),...lines);
+}
+function groupTile(p,g){
+  const x=p.groups[g],isSave=g==='save',l=isSave?'':level(x.used,x.limit),cls=l==='over'?'red':l==='near'?'warn':isSave?'blue':'green';
+  const val=isSave?(x.left>0?fmt(x.left)+' to go':'Target reached'):(x.left<0?'Over by '+fmt(-x.left):fmt(x.left)+' left');
+  const per=!isSave&&p.days&&x.left>0?' · About '+num(Math.floor(x.left/p.days/100)*100)+' a day':'';
+  return h('div',{class:'bgt'},h('div',{class:'bgh'},h('div',{class:'bgn'},h('b',null,GROUPS[g]),h('span',{class:'mute'},' '+x.pct+'%')),h('div',{class:'bgv'},h('b',{class:cls},val))),
+    isSave?h('div',{class:'bar thick',style:'--c:var(--blue)'},h('i',{style:'width:'+Math.max(0,Math.min(100,x.limit?x.used/x.limit*100:0))+'%'})):meter(x.used,x.limit),
+    h('div',{class:'bgs'},(isSave?'Saved ':'Used ')+fmt(x.used)+' of '+fmt(x.limit)+per));
+}
 function budgetBox(p){
-  const w=warnings(p),tone='violet';
-  return box(tone,'Budget '+span(p),null,splitTable(p),
-    h('div',{class:'pad'},p.base?h('div',null,'Based on '+[p.set?fmt(p.set)+' set aside':'',p.income?'income of '+fmt(p.income):''].filter(Boolean).join(' plus ')+'.')
-        :h('div',{class:'warn'},h('b',null,'Limits appear when you record income.'),p.key===keyOf(cfg,today())&&!cfg.start?h('div',{class:'mute'},'Money you already hold is not income. To budget from it now, tap “Set a starting budget” below.'):null),
-      p.loansDone?h('div',null,h('b',null,'Loans paid this pay: '+fmt(p.loansDone)),' (taken off the top before the limits'+(p.interest?'; includes '+fmt(p.interest)+' interest and fees':'')+')'):null,
-      p.reserve?h('div',null,h('b',null,'Set aside for loans due: '+fmt(p.reserve)),' ('+p.reserveList.map(x=>x.name+' '+fmt(x.amt)+' by '+shortDay(x.due)).join(', ')+'). Taken off now, before they are paid.'):null,
-      p.lentOut?h('div',null,h('b',null,'Lent out this pay: '+fmt(p.lentOut)),' (taken off the top; it comes back as spendable money when it is paid back)'):null,
-      p.back?h('div',null,h('b',null,'Paid back to me: +'+fmt(p.back)),' (spendable on top of the limits, not income)'):null,
-      p.borrowed?h('div',null,h('b',null,'Borrowed this pay: +'+fmt(p.borrowed)),' (not income; spendable on top of the limits'+(p.base?', '+fmt(p.poolLeft)+' still free':'')+')'):null,
-      p.base&&p.key===keyOf(cfg,today())?h('div',{class:'safe'},'Safe to spend now: ',h('b',null,fmt(safeNow(p))),h('span',{class:'mute'},' (the smaller of what the budget allows and the money you hold)')):null,
-      w.map(([cls,text])=>h('div',{class:cls},h('b',null,text))),
+  const w=warnings(p),cur=p.key===keyOf(cfg,today()),tone='violet';
+  if(!p.base)return box(tone,'Budget '+span(p),null,h('div',{class:'pad bgempty'},
+    h('b',null,'Limits appear when you record income.'),
+    h('div',{class:'mute'},'Your limits are worked out from your pay: '+Object.entries(p.groups).map(([g,x])=>GROUPS[g]+' '+x.pct+'%').join(', ')+'.'),
+    cur&&!cfg.start?h('div',{class:'mute'},'Money you already hold is not income. To budget from it now, tap “Set a starting budget” below.'):null,
+    cur&&!cfg.start?h('div',{class:'btns'},btn('Set a starting budget',startForm,'s')):null,
+    h('div',{class:'mute'},p.days?p.days+(p.days===1?' day':' days')+' to next salary, '+shortDay(p.next)+'.':'Next salary '+shortDay(p.next)+'.')));
+  const extra=[
+    p.back?h('div',null,'Paid back to me: ',h('b',null,'+'+fmt(p.back)),h('span',{class:'mute'},' (spendable on top of the limits, not income)')):null,
+    p.borrowed?h('div',null,'Borrowed this pay: ',h('b',null,'+'+fmt(p.borrowed)),h('span',{class:'mute'},' (not income; spendable on top of the limits, '+fmt(p.poolLeft)+' still free)')):null].filter(Boolean);
+  return box(tone,'Budget '+span(p),null,
+    cur?h('div',{class:'safe'},h('span',{class:'mute'},'Safe to spend now'),h('b',{class:'bigsafe'},fmt(safeNow(p))),h('span',{class:'mute'},'The smaller of what the budget allows and the money you hold.')):null,
+    w.length?h('div',{class:'alerts'},w.map(([cls,text])=>h('div',{class:'al '+cls},text))):null,
+    payBar(p),
+    h('div',{class:'bgwrap'},firstTile(p),groupTile(p,'needs'),groupTile(p,'wants'),groupTile(p,'save'),extra.length?h('div',{class:'bgt extra'},h('div',{class:'bgcap'},'Extra money, not income'),...extra):null),
+    h('div',{class:'pad'},h('div',{class:'mute'},'Based on '+[p.set?fmt(p.set)+' set aside':'',p.income?'income of '+fmt(p.income):''].filter(Boolean).join(' plus ')+'.'),
       ...mustRows(p),
-      p.key===keyOf(cfg,today())&&(!cfg.start||p.set)?h('div',{class:'btns'},btn(p.set?'Change starting budget':'Set a starting budget',startForm,'s')):null,
+      cur&&(!cfg.start||p.set)?h('div',{class:'btns'},btn(p.set?'Change starting budget':'Set a starting budget',startForm,'s')):null,
       h('div',{class:'mute'},p.days?p.days+(p.days===1?' day':' days')+' to next salary, '+shortDay(p.next)+'.':'Next salary '+shortDay(p.next)+'.')));
 }
 function budget(){
@@ -619,6 +643,18 @@ function loanChip(due,lent){
   const cls=n<0?' red':n<=2?(lent?' soon blink':' soon blinkr'):n<=7?' soon':'';
   const note=n<=2?(lent?(n<0?'Contact them now about your money.':'Remind them kindly that you expect your money back.'):(n<0?'Pay now to limit penalties.':'Pay on time so the lender does not penalise you.')):'';
   return h('div',{class:'pad'},h('span',{class:'chip big'+cls},txt),note?h('span',{class:'mute'},' '+note):null)}
+/* loans: what was borrowed and what it cost, between two dates (interest and fees are charged on the loan; repaying is not a cost) */
+function loanCosts(a,b,withStart){
+  const rows={},get=id=>rows[id]||(rows[id]={id,borrowed:0,interest:0,repaid:0});
+  for(const t of txList()){if(!t.debt||t.date<a||t.date>b)continue;const k=kindOf(cfg,t);if(k==='borrowed')get(t.debt).borrowed+=t.amt;if(k==='repay')get(t.debt).repaid+=t.amt}
+  for(const[id,d]of all(cfg.debts)){for(const[,c]of all(d.charges))if(c.date>=a&&c.date<=b)get(id).interest+=c.amt;
+    if(withStart&&((d.start||0)>0||(d.int0||0)>0)){const r=get(id);r.borrowed+=Math.max(0,(d.start||0)-(d.int0||0));r.interest+=d.int0||0}}
+  const list=Object.values(rows).filter(r=>r.borrowed||r.interest||r.repaid).map(r=>({...r,name:(cfg.debts[r.id]||{}).name||'Loan'}));
+  const sum=k=>list.reduce((x,r)=>x+r[k],0);
+  return{list:list.sort((x,y)=>y.interest-x.interest||y.borrowed-x.borrowed),borrowed:sum('borrowed'),interest:sum('interest'),repaid:sum('repaid')};
+}
+const costOf=(i,b)=>b>0?Math.round(i/b*1000)/10:0;
+const statTile=(l,v,tone,sub)=>h('div',{class:'stat '+tone},h('span',null,l),h('b',null,v),sub?h('em',null,sub):null);
 function loans(c){
   const listed=all(cfg.debts).filter(([id,d])=>!d.archived||c.debt[id]);
   const byDue=(a,b)=>(a[1].due||'9999').localeCompare(b[1].due||'9999');
@@ -629,7 +665,9 @@ function loans(c){
     return tr([[x.name,paid?h('div',{class:'mute'},'Last paid '+day(paid)):null],'0'],()=>edit(id))}))):null};
   const people=known.filter(([id])=>c.owed[id]).sort(byDue).map(([id,x])=>box(ownTone('people',id),x.name,owedNum(c.owed[id]||0),loanChip(x.due,true),statementTable('collect',id),table(null,[x.due?tr(['Expected back',x.due]):null]),
       h('div',{class:'pad btns'},btn('Got repaid',()=>entry('collect',null,{person:id}),'s blue'),btn('Lend more',()=>entry('lend',null,{person:id}),'s'),btn('Add interest',()=>chargeForm(id,'people'),'s'),btn('Edit',()=>personForm(id),'s'))));
-  return[h('h2',{class:'red'},'Loans I owe'),h('div',{class:'btns'},btn('Borrow',()=>entry('borrowed'),'red'),btn('Add a loan I already have',()=>debtForm())),debts,done(listed,c.debt,debtForm,'Cleared loans'),
+  const lp=period(cfg,keyOf(cfg,today())),lc=loanCosts(lp.start,lp.end,keyOf(cfg,txList().reduce((a,t)=>t.date<a?t.date:a,today()))===lp.key);
+  const sumBox=(lc.borrowed||lc.interest||lc.repaid)?box('violet','Loans this pay',span(lp),h('div',{class:'stats'},statTile('Borrowed',fmt(lc.borrowed),'red'),statTile('Interest and fees',fmt(lc.interest),'red',lc.borrowed?costOf(lc.interest,lc.borrowed)+'% of borrowed':''),statTile('Paid back',fmt(lc.repaid),'violet')),h('p',{class:'insight'},'More detail by lender and over time is in the Analysis tab.')):null;
+  return[sumBox,h('h2',{class:'red'},'Loans I owe'),h('div',{class:'btns'},btn('Borrow',()=>entry('borrowed'),'red'),btn('Add a loan I already have',()=>debtForm())),debts,done(listed,c.debt,debtForm,'Cleared loans'),
     h('h2',{class:'blue'},'Money I have lent'),h('div',{class:'btns'},btn('Lend',()=>entry('lend'),'blue'),btn('Add money already owed to me',()=>personForm())),people,done(known,c.owed,personForm,'Fully paid back')];
 }
 const goalShowAll={};
@@ -684,7 +722,7 @@ function restoreTx(t){
 const refCount=(m,id)=>txList().filter(t=>REF[m](t).includes(id)).length;
 function forgetItem(m,id){
   binTx().filter(t=>REF[m](t).includes(id)).forEach(t=>{kids(t).forEach(purgeTx);purgeTx(t)});
-  patch(m,id,{gone:true,archived:true,name:'',start:0,charges:null});
+  patch(m,id,{gone:true,archived:true,name:'',start:0,int0:0,charges:null});
 }
 const itemRow=(m,id,v,after)=>h('div',{class:'binrow'},h('div',{class:'binlbl'},v.name),leftTxt(v.archivedAt),h('div',{class:'btns'},btn('Bring back',()=>{patch(m,id,{archived:false});after()},'s'),
   twoTap('Delete completely',()=>{forgetItem(m,id);after()},'Delete completely: '+v.name+' is erased for good and cannot be brought back.',()=>{const n=refCount(m,id);return n?n+(n===1?' entry still uses':' entries still use')+' '+v.name+'. Remove those entries first.':''},'Yes, delete it completely')));
@@ -764,6 +802,7 @@ function more(c){
         x.kind==='income'?'–':h('b',{class:groupOf(cfg,id)==='wants'?'green':'blue'},groupOf(cfg,id)==='wants'?'Want':'Need')],()=>catForm(id))))),btn('Add category',()=>catForm(),'s'),
     h('h2',null,'Removed items'),h('p',{class:'mute'},'Removed entries, goals, accounts and categories wait here for 7 days, then they are deleted for good.'),h('div',{class:'btns'},binButton()),
     h('h2',null,'Start afresh'),h('p',{class:'mute'},'Deletes all the entries you recorded, such as test data, so you can begin with real records. Your accounts, savings accounts and goals stay, with their balances back to zero. It asks for a password.'),h('div',{class:'btns'},btn('Clear all entry data',clearAllForm,'d'),btn('Change password',()=>pwSheet('change')),btn('Recovery code',()=>pwSheet('newcode'))),
+    h('h2',null,'Terms and Conditions'),h('p',{class:'mute'},cfg.terms?'You accepted version '+cfg.terms.v+' on '+new Date(cfg.terms.at).toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'})+'.':'Not yet accepted.'),h('div',{class:'btns'},btn('Read the terms',termsView,'s')),
     h('h2',null,'Account'),h('div',{class:'btns'},btn('Sign out',()=>{if(pending){failed='Not all changes are saved yet. Connect to the internet, then sign out.';status();return}window.signOutNow()},'d')),
     h('h2',null,'Backup'),h('p',{class:'mute'},'Your records are copied automatically every day you open the app (one up-to-date copy), and a safety copy is made before every clear or restore. Also download a backup now and then and keep it somewhere safe.'),h('p',{class:'mute'},'Last downloaded backup: '+(cfg.lastBackup?new Date(cfg.lastBackup).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric'}):'never')+'.'),
     dl?h('div',{class:'btns'},btn('Download backup',backup,'p'),btn('Download spreadsheet (CSV)',csv)):h('p',{class:'warn'},'Downloads are not available in this view. Open the app in a web browser to export.'),
@@ -1249,13 +1288,13 @@ function debtForm(id){
   const pick=id?null:select('Lender','who',[...Object.entries(LENDERS),[OTHER,'A friend, trusted person or other lender']],'');
   const nameBox=field('Name','name',d.name);
   if(pick){const sel=pick.querySelector('select');nameBox.hidden=true;sel.onchange=()=>{nameBox.hidden=sel.value!==OTHER}}
-  sheet(id?d.name:'A loan I already have',[id&&statement('repay',id).rows.length?box('red','Payment record',null,statementTable('repay',id)):null,pick,nameBox,money(id?'Amount owed before you started recording it here':'Amount you owe today','start',d.start),money('Monthly repayment (optional)','monthly',d.monthly),field('Next due date (optional)','due',d.due,{type:'date'})],f=>{
-    const start=amountOr(f.start),monthly=amountOr(f.monthly);if(start==null||monthly==null)return'Enter amounts as numbers';
+  sheet(id?d.name:'A loan I already have',[id&&statement('repay',id).rows.length?box('red','Payment record',null,statementTable('repay',id)):null,pick,nameBox,money(id?'Amount owed before you started recording it here':'Amount you owe today','start',d.start),money('Interest and fees already in that amount (optional)','int0',d.int0),h('p',{class:'mute'},'Only if you know it. It is part of the amount above, not extra. It helps the Analysis tab show what this loan has cost you.'),money('Monthly repayment (optional)','monthly',d.monthly),field('Next due date (optional)','due',d.due,{type:'date'})],f=>{
+    const start=amountOr(f.start),monthly=amountOr(f.monthly),int0=amountOr(f.int0);if(start==null||monthly==null||int0==null)return'Enter amounts as numbers';if(int0>start)return'Interest and fees cannot be more than the amount you owe';
     let key=id,nm=(f.name||'').trim();
     if(!id){if(!f.who)return'Choose the lender';if(f.who!==OTHER){key=f.who;nm=LENDERS[key]}else{if(!nm)return'Type the name';key='n-'+uid()}
       const ex=cfg.debts[key];if(ex&&!ex.gone&&!ex.archived)return nm+' is already on your Loans tab. Tap it there and choose Edit, or use Borrow to add more.'}
     if(!nm)return'Enter a name';
-    patch('debts',key,{name:nm,start,monthly,due:f.due,archived:false,gone:false,...(cfg.debts[key]&&cfg.debts[key].gone?{charges:null}:{})});
+    patch('debts',key,{name:nm,start,int0,monthly,due:f.due,archived:false,gone:false,...(cfg.debts[key]&&cfg.debts[key].gone?{charges:null}:{})});
   },archive('debts',id,id&&calc(cfg,txList(),month).debt[id]>0?'This debt is not cleared yet.':''));
 }
 function personForm(id){
@@ -1483,7 +1522,7 @@ function wipeEverything(){
   /* only the money data goes: accounts (spending and savings), goals and their targets stay, with balances back to zero */
   for(const id of Object.keys(cfg.accounts||{})){const a=cfg.accounts[id]||{};accounts[id]=dflt.includes(id)?{open:0,counted:null,atCount:null,countedOn:null,archived:false}:{open:0,counted:null,atCount:null,countedOn:null}}
   for(const id of Object.keys(cfg.goals||{})){const g=cfg.goals[id]||{};goals[id]=g.gone?{}:{start:0}}
-  for(const id of Object.keys(cfg.debts||{}))debts[id]={gone:true,archived:true,name:'',start:0,monthly:0,charges:null};
+  for(const id of Object.keys(cfg.debts||{}))debts[id]={gone:true,archived:true,name:'',start:0,int0:0,monthly:0,charges:null};
   for(const id of Object.keys(cfg.people||{}))people[id]={gone:true,archived:true,name:'',start:0,charges:null};
   /* like a factory reset for the money side: payday changes, shares, plans, payroll schemes and one-off limits go too */
   const plans={},payroll={},sharesBy={},cats={};
@@ -1700,6 +1739,13 @@ function analysis(){
   const ints=interest?interest(lastK):null;
   out.push(box('red','Loans and lending',null,debts.length||owed.length?[debts.length?[h('h4',null,'I owe · '+fmt(debts.reduce((a,x)=>a+x.v,0))),hbars(debts)]:null,owed.length?[h('h4',null,'Owed to me · '+fmt(owed.reduce((a,x)=>a+x.v,0))),hbars(owed)]:null,
     ints?tip('Interest and fees paid on loans to date: '+fmt(ints.paidAll)+'.'):null]:empty('No loans or lending right now.')));
+  /* loan costs */
+  {const lc=loanCosts(P0.start,P1.end,ms[0]===firstK);
+   const per=ms.length>1?ms.map(m=>{const pe=period(cfg,m),x=loanCosts(pe.start,pe.end,m===firstK);return{b:x.borrowed,i:x.interest}}):[];
+   out.push(box('red','Loans: borrowed and what it cost',periodTxt,lc.list.length?[h('div',{class:'stats'},statTile('Borrowed (principal)',fmt(lc.borrowed),'red'),statTile('Interest and fees',fmt(lc.interest),'red',lc.borrowed?'Ksh '+costOf(lc.interest,lc.borrowed)+' on every Ksh 100 borrowed':''),statTile('Paid back',fmt(lc.repaid),'violet'),statTile('Owed now',fmt(Object.values(calc(cfg,list,cur).debt).reduce((a,x)=>a+Math.max(0,x),0)),'')),
+      table(['Lender','Borrowed','Interest and fees','Cost'],lc.list.map(r=>tr([r.name,num(r.borrowed),h('b',{class:r.interest?'red':''},num(r.interest)),r.borrowed?costOf(r.interest,r.borrowed)+'%':'–']))),
+      per.some(x=>x.b||x.i)?[chartBox(svgBars(lbl,[{name:'Borrowed',color:'var(--violet)',values:per.map(x=>x.b)},{name:'Interest and fees',color:'var(--red)',values:per.map(x=>x.i)}],{label:'Borrowed and interest and fees by pay period'})),LEG([['Borrowed','var(--violet)'],['Interest and fees','var(--red)']])]:null,
+      tip((lc.interest?'You paid '+fmt(lc.interest)+' in interest and fees'+(lc.borrowed?', which is '+costOf(lc.interest,lc.borrowed)+'% of the '+fmt(lc.borrowed)+' you borrowed':'')+'.':'No interest or fees were charged.')+(lc.list[0]&&lc.list[0].interest&&lc.list.length>1?' The costliest was '+lc.list[0].name+' ('+fmt(lc.list[0].interest)+').':'')+(ms[0]===firstK&&lc.list.some(r=>cfg.debts[r.id]&&cfg.debts[r.id].start)?' Loans you already had before using the app count as borrowed here, with the interest you entered for them.':''))]:empty('No loans were taken or charged in this period.')))}
   /* 10 biggest */
   const big=list.filter(t=>t.type==='expense'&&inR(t)).sort((a,b)=>b.amt-a.amt).slice(0,5);
   out.push(box('','Biggest expenses',null,big.length?table(['Entry','Ksh'],big.map(t=>tr([[h('div',null,t.item||name('cats',t.cat)),h('div',{class:'mute'},day(t.date)+' · '+name('cats',t.cat))],h('b',{class:'red'},num(t.amt))]))):empty('No expenses in this period.')));
@@ -1720,8 +1766,56 @@ const TABS={home:['Home',home],activity:['Activity',activity],budget:['Budget',b
 const clockText=()=>{const n=new Date();return[n.toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})]};
 function clockBar(){const[d,t]=clockText();return h('div',{class:'clock',role:'timer','aria-label':'Today\'s date and time'},h('span',{class:'cd',id:'clk-d'},d),h('b',{class:'ct',id:'clk-t'},t))}
 setInterval(()=>{const a=$('#clk-d'),b=$('#clk-t');if(a&&b){const[d,t]=clockText();if(a.textContent!==d)a.textContent=d;b.textContent=t}},1000);
+/* ---------- terms and conditions: every account must read and sign before using My Money ---------- */
+const TERMS_V=1,TERMS_DATE='19 December 2026';
+const TERMS=[
+ ['About My Money',['My Money is a private record-keeping app. It is not a bank, a lender, a mobile-money service or a financial adviser. It does not hold, send or receive money and it is not connected to your bank, M-Pesa or any other account. It only keeps the notes that you type in.','It is run by one person, the account owner: the person who gave you this account. The app is free and is shared with a few trusted people. It is not open to the public.']],
+ ['Your account',['Accounts are created by the account owner only. You cannot sign up on your own.','Your account is for you alone. Keep your password secret, do not share it, and do not let anyone else use your account. Anything done from your account is treated as done by you.','Tell the account owner at once if you think someone else knows your password, then change it using “Forgot password” on the login page.']],
+ ['Your information and your privacy',['What is kept: your name and details, your account balances, your income, spending, savings, loans, lending, goals, plans and notes, and the email address you log in with.','Where it is kept: on Google Firebase (Google Cloud), in a Europe region, behind your login. Your records are kept separately from everyone else’s. Other users of My Money cannot see your records, and you cannot see theirs.','The account owner can access your data when need be. This is possible because the owner manages the app’s database. The owner will use it only to keep the app working, to fix a problem, to protect security, to restore your records if something goes wrong, or where the law requires it. The owner will not read your records out of curiosity, will not sell them, and will not share them with anyone else, except where the law requires it.','Your password is never visible to the account owner.','Your information is handled with care and in the spirit of the Data Protection Act, 2019 of Kenya.','Automatic backups, if you use them, are sent only to the email address you choose, from a Google service the owner has set up.']],
+ ['You are responsible for your records',['You decide what to type in, and you are responsible for it being right. The balances, limits, totals, charts and advice-style messages in My Money are worked out from what you entered. If an entry is wrong, missing or late, what you see will be wrong too.','Check your figures against your real bank, M-Pesa, Sacco and loan statements from time to time. Your real statements always come first.']],
+ ['No financial, tax or legal advice',['The budget, “safe to spend”, savings targets, loan costs and analysis are simple guides to help you think. They are not financial, investment, tax or legal advice. Every money decision you make is your own, and you carry the result of it.']],
+ ['Keep your own backup',['My Money is a free service run by one person. It may stop, slow down, make mistakes or lose data, for example because of a fault at Google, your phone, your internet, a bug or a mistake by you or by the owner.','Download a backup now and then and keep it somewhere safe. If you use the automatic email backup, keep those emails too. Records that you cleared with “Start afresh”, or removed and then emptied from the bin, cannot be brought back.']],
+ ['How you may use it',['Use it only for your own money. Do not use it for anything illegal, to hide or move proceeds of crime, or to record other people’s private information without their consent.','Do not try to open another person’s account or records, break the security, overload the app or copy it to run elsewhere.']],
+ ['Limit of responsibility',['You use My Money at your own risk. To the fullest extent that the law allows, the account owner is not responsible for any loss, cost, penalty, missed payment, debt, interest, wrong decision or lost or damaged records that comes from using, or not being able to use, My Money, or from any mistake in it.','Nothing in these terms removes a right that the law says cannot be removed.']],
+ ['Ending your use',['The account owner may pause or delete an account at any time, for example if the terms are broken or the app is closed. You may stop using My Money at any time.','You can ask the account owner to give you a copy of your data or to delete your account and records. Copies that you downloaded yourself, or that were emailed to you, stay with you.']],
+ ['Changes to these terms',['The terms may change, for example when a feature is added. When they do, you will be asked to read and accept the new version before you continue. The version you accepted, and the date, are recorded on your account.']],
+ ['Law',['These terms are governed by the laws of Kenya.']],
+ ['Your confirmation',['By ticking the box and signing with your name you confirm that you have read all of these terms, that you understood them, and that you accept them. You accept that you are responsible for what you record and for your own decisions, and that you will not hold the account owner to blame for them.']]
+];
+const termsOk=c=>!!(c&&c.terms&&c.terms.v===TERMS_V);
+function termsBody(){
+  return TERMS.map(([t,ps],i)=>h('section',{class:'tcs'},h('h3',null,(i+1)+'. '+t),ps.map(x=>h('p',null,x))));
+}
+function termsScreen(){
+  if($('#terms'))return;
+  const state={end:false},err=h('p',{class:'bad',role:'alert'});
+  const nameIn=h('input',{id:'tc-name',name:'name',autocomplete:'name',placeholder:'Your full name',disabled:true}),
+    tick=h('input',{type:'checkbox',id:'tc-ok',disabled:true}),go=h('button',{type:'submit',class:'p',id:'tc-go',disabled:true},'Agree and continue'),
+    hint=h('p',{class:'tchint',id:'tc-hint',role:'status'},'Scroll down and read to the end to continue.'),
+    prog=h('i',{id:'tc-prog'}),box=h('div',{class:'tcbox',id:'tc-box',tabindex:'0','aria-label':'Terms and conditions, scroll to read'},termsBody());
+  const upd=()=>{const max=box.scrollHeight-box.clientHeight,at=max<=0?100:Math.min(100,Math.round(box.scrollTop/max*100));prog.style.width=at+'%';
+    if(!state.end&&(max<=4||box.scrollTop>=max-6)){state.end=true;tick.disabled=false;nameIn.disabled=false;hint.textContent='You reached the end. Tick the box and type your name to sign.';hint.classList.add('ok')}
+    go.disabled=!(state.end&&tick.checked&&nameIn.value.trim().length>=2)};
+  box.addEventListener('scroll',upd);tick.addEventListener('change',upd);nameIn.addEventListener('input',upd);
+  const form=h('form',{novalidate:true,id:'terms-form',onsubmit:e=>{e.preventDefault();upd();if(go.disabled){err.textContent='Read to the end, tick the box and type your name first.';return}
+    const rec={v:TERMS_V,at:Date.now(),name:nameIn.value.trim(),email:acctEmail||''};
+    if(cfg){cfg={...cfg,terms:rec};saveCfg({terms:rec});render()}else{termsRec=rec;welcome()}}},
+    h('details',{class:'tcdrop',open:true},h('summary',null,h('span',null,'Terms and Conditions'),h('small',null,'Version '+TERMS_V+' · '+TERMS_DATE)),h('div',{class:'tcprog'},prog),box),
+    hint,h('label',{class:'tcok'},tick,h('span',null,'I have read and understood these terms and conditions, and I agree to them.')),
+    h('label',null,'Type your full name to sign',nameIn),err,h('div',{class:'btns'},go),
+    typeof window.signOutNow==='function'?h('p',{class:'mute small'},'Do not agree? ',h('a',{href:'#',onclick:e=>{e.preventDefault();window.signOutNow()}},'Log out')):null);
+  $('#app').replaceChildren(h('div',{id:'terms'},h('h1',null,'My Money'),h('div',{class:'tchead'},h('b',null,'Before you start'),h('span',{class:'mute'},'Everyone who uses My Money must read and sign these terms first. It takes about two minutes.')),form));
+  setTimeout(upd,60);
+}
+function termsView(){
+  const t=cfg&&cfg.terms,close=()=>{$('.veil')?.remove()};close();
+  document.body.append(h('div',{class:'veil'},h('div',{class:'sheet',role:'dialog','aria-label':'Terms and conditions'},h('h1',null,'Terms and Conditions'),
+    t?h('p',{class:'mute'},'Accepted on '+new Date(t.at).toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'})+' by '+t.name+' · version '+t.v+'.'):null,
+    h('div',{class:'tcbox static'},termsBody()),h('div',{class:'btns'},btn('Close',close,'p')))));
+}
 function render(){
   if(!cfg||$('.veil'))return;
+  if(!termsOk(cfg)){termsScreen();return}
   if(!cfg.profile){profileScreen();return}
   if(cfg.needOpen){openingScreen();return}
   const c=calc(cfg,txList(),month),y=scrollY,focus=document.activeElement?.id;
@@ -1774,7 +1868,7 @@ function profileForm(){
 function welcome(){
   const d=defaults();
   const form=h('form',{novalidate:true,onsubmit:e=>{e.preventDefault();const f=Object.fromEntries(new FormData(form));
-      const pr=readProfile(f);if(typeof pr==='string'){err.textContent=pr;return}d.profile=pr;
+      const pr=readProfile(f);if(typeof pr==='string'){err.textContent=pr;return}d.profile=pr;if(termsRec)d.terms=termsRec;
       for(const id in d.accounts){const v=f[id].trim()===''?0:cents(f[id]);if(v==null){err.textContent='Enter amounts as numbers, or leave blank for zero.';return}d.accounts[id].open=v}
       cfg=d;write('config',x=>x.set(d));render()}},
     h('h2',null,'Your details'),profileFields({}),h('h2',null,'Money you have now'),
@@ -1801,7 +1895,7 @@ async function start(){
       if(confirmed&&c.mustOn==null){cfg={...cfg,mustOn:Date.now()};saveCfg({mustOn:cfg.mustOn})}
       if(confirmed&&c.listv!==2){const add=additions(c);cfg={...cfg,listv:2,cats:{...cfg.cats,...add.cats},goals:{...cfg.goals,...add.goals}};saveCfg(add)}
       render()}
-    else if(confirmed&&!cfg){clearTimeout(slow);if(!$('form'))welcome()}
+    else if(confirmed&&!cfg){clearTimeout(slow);if(!$('form'))termsRec?welcome():termsScreen()}
   },()=>{clearTimeout(slow);say('My Money','The connection to your records was lost. Close this page and open it again.')});
 }
 start();
