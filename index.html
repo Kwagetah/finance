@@ -36,8 +36,14 @@ p{margin:8px 0}
 .box.wallet>header h3{font:600 12px var(--head);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
 .box.wallet>header b{font:800 38px/1.1 var(--head);letter-spacing:-.5px;color:#fff}
 .box.wallet>header small{font-size:13px;opacity:.85}
-.box.wallet.flash>header{animation:walletblink .6s ease-in-out 3}
-@keyframes walletblink{0%,100%{background:linear-gradient(135deg,var(--hb1),var(--hb2));box-shadow:inset 0 0 0 0 rgba(61,160,255,0)}50%{background:var(--hbf);box-shadow:inset 0 0 40px 6px rgba(255,255,255,.45)}}
+@property --wa{syntax:'<angle>';inherits:false;initial-value:0deg}
+.box.wallet{position:relative}
+.box.wallet>header{position:relative;overflow:hidden}.box.wallet>header>*{position:relative;z-index:1}
+/* on every visit to Home: a soft light sweeps across the total (left to right, then back) and one light travels once around the card */
+.box.wallet.flash>header::before{content:'';position:absolute;top:0;bottom:0;left:0;width:55%;z-index:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(120,195,255,.55),transparent);animation:wsheen 3.2s ease-in-out var(--wd,0s) 1 both}
+@keyframes wsheen{0%{transform:translateX(-100%);opacity:0}25%{transform:translateX(45%);opacity:1}50%{transform:translateX(190%);opacity:0}52%{transform:translateX(190%);opacity:0}75%{transform:translateX(45%);opacity:1}100%{transform:translateX(-100%);opacity:0}}
+.box.wallet.flash::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:4px;pointer-events:none;z-index:2;background:conic-gradient(from var(--wa),transparent 0 62%,rgba(255,200,70,.35) 80%,#ffc946 96%,#fff4cf 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask-composite:exclude;filter:drop-shadow(0 0 5px rgba(255,200,70,.8));animation:wlap 3.2s linear var(--wd,0s) 1 both}
+@keyframes wlap{0%{--wa:0deg;opacity:0}8%{opacity:1}92%{opacity:1}100%{--wa:360deg;opacity:0}}
 .wgrid{display:flex;flex-wrap:wrap;gap:10px;padding:12px;background:var(--card)}.wgrid .wt{flex:1 1 calc(50% - 10px)}.wgrid.c1 .wt{flex-basis:100%}.wgrid.c3 .wt{flex-basis:calc(33.333% - 10px);padding:9px 8px}.wgrid.c3 .wv{font-size:14px;white-space:nowrap;letter-spacing:-.3px}.wgrid.c3 .wn{font-size:13px}.wgrid.c3 .wdot{width:22px;height:22px;font-size:12px}
 .wt{border:1.5px solid color-mix(in srgb,var(--wc) 45%,var(--line));border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--wc) 8%,var(--card));display:flex;flex-direction:column;gap:6px;min-width:0}
 .wtop{display:flex;align-items:center;gap:8px;min-width:0}.wn{font-weight:700;overflow-wrap:anywhere}
@@ -46,7 +52,7 @@ p{margin:8px 0}
 .wbar{height:7px;border-radius:4px;background:color-mix(in srgb,var(--wc) 18%,var(--card));overflow:hidden}.wbar i{display:block;height:100%;background:var(--wc);border-radius:4px}
 .copies{border:2px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;margin-bottom:10px}.copies summary{padding:12px 14px;font-weight:700;cursor:pointer}.copies[open] summary{border-bottom:1px solid var(--line)}
 .wt small{color:var(--mute);font-size:12px}
-@media (prefers-reduced-motion:reduce){.box.wallet.flash>header{animation:none}}
+@media (prefers-reduced-motion:reduce){.box.wallet.flash>header::before,.box.wallet.flash::after{animation:none;opacity:0}}
 .safe{margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--vtint);border:1px solid var(--violet)}
 .sugwrap{position:relative}.sug{margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}.sug li.typed{font-style:italic;border-bottom:1px solid var(--line)}.sug li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}.sug li:hover,.sug li.on{background:var(--vtint)}
 .rcode{font:700 24px ui-monospace,Menlo,monospace;letter-spacing:2px;text-align:center;padding:16px;margin:12px 0;border:2px dashed var(--violet);border-radius:10px;user-select:all}.linkbtn{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline;font:inherit;cursor:pointer}
@@ -195,17 +201,31 @@ const groupOf=(cfg,id)=>((cfg.cats[id]||{}).group)||(WANTS.includes(id)?'wants':
 const GROUPS={needs:'Needs',wants:'Wants',save:'Savings'};
 const splitOf=(cfg,key)=>({needs:60,wants:30,save:10,...((cfg.sharesBy||{})[key]||{})});
 const salaryAcct=cfg=>cfg.salaryAccount||'bank';
-/* salary paid up to 4 days before payday belongs to the period that payday starts */
-const payKeyOf=(cfg,date)=>{const d=new Date(date+'T12:00');d.setDate(d.getDate()+4);return keyOf(cfg,iso(d))};
+/* A salary recorded from 5 days before to 7 days after the usual payday is that month's salary, and the date it is
+   recorded becomes the payday of that pay period. With no salary yet, the usual payday (19th unless changed) applies.
+   Weekends do not move anything. */
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-/* salary day of a month (m counts from 0); a weekend moves it to Monday */
+const addDays=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return iso(x)};
+const EARLY=5,LATE=7;
+/* usual payday of a month (m counts from 0) */
 const payDay=(cfg,y,m)=>{const d0=new Date(y,m,1),k=d0.getFullYear()+'-'+pad(d0.getMonth()+1);let day=cfg.payday||19;for(const e of cfg.paydayLog||[])if(e.from<=k)day=e.day;return day};
-function payday(cfg,y,m){const d=new Date(y,m,payDay(cfg,y,m),12);if(d.getDay()===6)d.setDate(d.getDate()+2);else if(d.getDay()===0)d.setDate(d.getDate()+1);return d}
-/* key = month of the payday that starts the period */
-const keyOf=(cfg,date)=>{const m=date.slice(0,7);return date<iso(payday(cfg,+m.slice(0,4),+m.slice(5,7)-1))?shift(m,-1):m};
+function payday(cfg,y,m){const last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(payDay(cfg,y,m),last),12)}
+let salC={ref:null,dates:[]};
+const salaryDates=()=>{if(salC.ref!==months){const d=[];for(const m of Object.values(months))for(const t of Object.values((m&&m.items)||{}))if(t&&!t.del&&!t.purged&&t.type==='income'&&t.cat==='salary'&&t.date&&Number.isInteger(t.amt))d.push(t.date);d.sort();salC={ref:months,dates:d}}return salC.dates};
+function salaryStart(cfg,key){
+  const n=iso(payday(cfg,+key.slice(0,4),+key.slice(5,7)-1)),lo=addDays(n,-EARLY),hi=addDays(n,LATE);
+  return salaryDates().find(d=>d>=lo&&d<=hi)||n;
+}
+/* key = month of the usual payday that starts the period */
+function keyOf(cfg,date){
+  const m=date.slice(0,7);
+  for(const K of [shift(m,-1),m,shift(m,1)])if(date>=salaryStart(cfg,K)&&date<salaryStart(cfg,shift(K,1)))return K;
+  return m;
+}
+const payKeyOf=keyOf;
 function period(cfg,key){
-  const y=+key.slice(0,4),m=+key.slice(5,7)-1,a=payday(cfg,y,m),next=payday(cfg,y,m+1),b=new Date(next);b.setDate(b.getDate()-1);
-  return{key,start:iso(a),end:iso(b),next:iso(next)};
+  const a=salaryStart(cfg,key),next=salaryStart(cfg,shift(key,1));
+  return{key,start:a,end:addDays(next,-1),next};
 }
 function plan(cfg,txs,key){
   const per=period(cfg,key),spent={},split=splitOf(cfg,key);let repaid=0,saved=0,interest=0,borrowed=0,lentOut=0,collected=0;const repD={};const gs={needs:{},wants:{}},gsum={needs:0,wants:0};
@@ -275,6 +295,12 @@ function mustList(c,txs){
 }
 /* 'over' above the limit, 'near' from 80% */
 const level=(used,limit)=>used>limit?'over':limit>0&&used>=limit*0.8?'near':'';
+/* the spending account to suggest first: M-Pesa when it holds money, otherwise the account holding the most */
+function richAcct(){
+  const b=calc(cfg,txList(),month).bal;if((b.mpesa||0)>0)return'mpesa';
+  const best=live(cfg.accounts).filter(([id])=>!isSav(cfg,id)).map(([id])=>[id,b[id]||0]).sort((x,y)=>y[1]-x[1])[0];
+  return best&&best[1]>0?best[0]:'mpesa';
+}
 function check(cfg,t){
   if(!TYPES[t.type])return'Choose a type';
   if(!/^\d{4}-\d{2}-\d{2}$/.test(t.date))return'Choose the date';
@@ -477,8 +503,8 @@ function walletBox(c,accounts){
   const tile=([id,a])=>{const v=c.bal[id]||0,col=ACOL[id]||XCOL[xi++%XCOL.length],share=pos?Math.round(Math.max(0,v)/pos*100):0;
     return h('div',{class:'wt',style:'--wc:'+col},h('div',{class:'wtop'},h('i',{class:'wdot'},(a.name||'?').trim().charAt(0).toUpperCase()),h('span',{class:'wn'},a.name)),
       h('b',{class:'wv'+(v<0?' neg':'')},fmt(v)),h('div',{class:'wbar'},h('i',{style:'width:'+share+'%'})),h('small',null,v<0?'Below zero':cols===3?share+'%':share+'% of your money'))};
-  return h('section',{class:'box hero wallet'+(el<1800?' flash':'')},
-    h('header',{style:el<1800?'animation-delay:-'+el+'ms':null},h('h3',null,'Money I have'),h('b',null,fmt(c.total)),h('small',null,'Total you can spend now · '+accounts.length+(accounts.length===1?' account':' accounts'))),
+  return h('section',{class:'box hero wallet'+(el<3200?' flash':''),style:el<3200?'--wd:-'+el+'ms':null},
+    h('header',null,h('h3',null,'Money I have'),h('b',null,fmt(c.total)),h('small',null,'Total you can spend now · '+accounts.length+(accounts.length===1?' account':' accounts'))),
     h('div',{class:'wgrid c'+cols},accounts.map(tile)));
 }
 function home(c){
@@ -558,7 +584,7 @@ function budgetBox(p){
   const w=warnings(p),tone='violet';
   return box(tone,'Budget '+span(p),null,splitTable(p),
     h('div',{class:'pad'},p.base?h('div',null,'Based on '+[p.set?fmt(p.set)+' set aside':'',p.income?'income of '+fmt(p.income):''].filter(Boolean).join(' plus ')+'.')
-        :h('div',{class:'warn'},h('b',null,'Limits appear when you record income.')),
+        :h('div',{class:'warn'},h('b',null,'Limits appear when you record income.'),p.key===keyOf(cfg,today())&&!cfg.start?h('div',{class:'mute'},'Money you already hold is not income. To budget from it now, tap “Set a starting budget” below.'):null),
       p.loansDone?h('div',null,h('b',null,'Loans paid this pay: '+fmt(p.loansDone)),' (taken off the top before the limits'+(p.interest?'; includes '+fmt(p.interest)+' interest and fees':'')+')'):null,
       p.reserve?h('div',null,h('b',null,'Set aside for loans due: '+fmt(p.reserve)),' ('+p.reserveList.map(x=>x.name+' '+fmt(x.amt)+' by '+shortDay(x.due)).join(', ')+'). Taken off now, before they are paid.'):null,
       p.lentOut?h('div',null,h('b',null,'Lent out this pay: '+fmt(p.lentOut)),' (taken off the top; it comes back as spendable money when it is paid back)'):null,
@@ -860,7 +886,7 @@ function entry(type,old,preset={}){
   const optL=!old&&type==='savings'&&preset.opt?preset.opt:null;
   const locked=type==='savings'&&!!(preset.must||(old&&old.must));
   const firstSav=(live(cfg.accounts).find(([id])=>isSav(cfg,id))||[''])[0],goals=live(cfg.goals);
-  const v=old?{...old}:{date:today(),from:type==='withdraw'?firstSav:type==='transfer'?'bank':NEEDS[type].from?'mpesa':'',to:type==='savings'?'':type==='withdraw'||type==='income'||type==='borrowed'||type==='collect'||type==='transfer'?'mpesa':'',...preset};
+  const v=old?{...old}:{date:today(),from:type==='withdraw'?firstSav:type==='transfer'?'bank':NEEDS[type].from?richAcct():'',to:type==='savings'?'':type==='withdraw'||type==='income'||type==='borrowed'||type==='collect'||type==='transfer'?'mpesa':'',...preset};
   const held=type==='withdraw'?calc(cfg,txList(),month).goal:{};
   const choices=type==='withdraw'?goals.filter(([id])=>held[id]>0):goals;
   if((type==='savings'||type==='withdraw')&&!v.goal&&choices.length===1&&!old)v.goal=choices[0][0];
@@ -1005,8 +1031,9 @@ function entry(type,old,preset={}){
     }
     const fee=f.fee?cents(f.fee):0;if(fee==null)return'The charge must be a number';
     if(n.from&&!had){
-      const have=calc(known,txList().filter(x=>!old||x.id!==old.id),month).bal[t.from]||0,need=t.amt+fee;
-      if(need>have)return'Not enough in '+name('accounts',t.from)+'. It holds '+fmt(have)+(fee?'; this needs '+fmt(need)+' with the charge.':', and this needs '+fmt(need)+'.');
+      const bals=calc(known,txList().filter(x=>!old||x.id!==old.id),month).bal,have=bals[t.from]||0,need=t.amt+fee;
+      if(need>have){const alt=live(cfg.accounts).filter(([id])=>id!==t.from&&!isSav(cfg,id)&&(bals[id]||0)>=need).map(([id,a])=>a.name+' ('+fmt(bals[id])+')');
+        return'Not enough in '+name('accounts',t.from)+'. It holds '+fmt(have)+(fee?'; this needs '+fmt(need)+' with the charge.':', and this needs '+fmt(need)+'.')+(alt.length?' '+alt.join(' or ')+' has enough: change the account above.':'')}
     }
     const extra=f.extra?cents(f.extra):0;if(extra==null)return'The interest or fee must be a number';
     if(type==='repay'||type==='collect'){
@@ -1106,7 +1133,7 @@ function entry(type,old,preset={}){
       const x=history(type,row[0]);
       $('#owing').textContent=(mine?'You owe '+row[1]+' ':row[1]+' owes you ')+fmt(total())+'.'+(x.first?(mine?' Borrowed on ':' Lent on ')+day(x.first)+'.':'')+(x.paid?' Last payment '+day(x.paid)+'.':'')+(row[2]?(mine?' Due ':' Expected ')+day(row[2])+'.':'');
     };
-    const useAccount=()=>{if(touched)return;const a=history(type,pick.value).account;acc.value=a&&!isSav(cfg,a)?a:'mpesa'};
+    const useAccount=()=>{if(touched)return;const a=history(type,pick.value).account;acc.value=a&&!isSav(cfg,a)?a:richAcct()};
     acc.onchange=()=>{touched=true};
     pick.onchange=()=>{if(how.value==='part')amt.value='';useAccount();fill()};
     how.onchange=()=>{if(how.value==='part')amt.value='';fill();if(how.value==='part')amt.focus()};
@@ -1183,11 +1210,11 @@ function sharesForm(){
 }
 function payForm2(){
   const k=keyOf(cfg,today()),M=shift(k,1),pm=period(cfg,M),now=payDay(cfg,+M.slice(0,4),+M.slice(5,7)-1);
-  sheet('Payday and salary account',[field('Payday (day of the month, 1 to 28; a weekend moves to Monday)','payday',now,{inputmode:'numeric'}),
+  sheet('Payday and salary account',[field('Usual payday (day of the month, 1 to 31; in a shorter month it is the last day). If your salary is paid up to 5 days earlier or up to 7 days later, the day you record it becomes that month’s payday.','payday',now,{inputmode:'numeric'}),
     h('p',{class:'mute'},'A new payday starts from the next one, '+shortDay(pm.start)+'. Earlier pay periods stay as they were.'),
     select('Salary account','acct',payOptions(salaryAcct(cfg)),salaryAcct(cfg))],f=>{
     const day=Number(f.payday);
-    if(!Number.isInteger(day)||day<1||day>28)return'Payday must be a day from 1 to 28';
+    if(!Number.isInteger(day)||day<1||day>31)return'Payday must be a day from 1 to 31';
     if(!f.acct)return'Choose the salary account';
     const log=[...(cfg.paydayLog||[]).filter(e=>e.from<M)];
     if(day!==payDay({...cfg,paydayLog:log},+M.slice(0,4),+M.slice(5,7)-1))log.push({from:M,day});
@@ -1708,7 +1735,7 @@ function mustRows(p){
   const cur=keyOf(cfg,today()),due=mustList(cfg,txList()).filter(m=>m.key===p.key||(p.key===cur&&m.key<cur));
   const cash=calc(cfg,txList(),month).total;
   const rows=due.map(m=>cash>=m.left?h('div',{class:'must',role:'alert'},h('b',null,'Save '+fmt(m.left)+' now'),
-    btn('Save now',()=>entry('savings',null,{goal:'emergency',amt:m.left,must:m.key,from:'mpesa',date:today()}),'p')):h('div',{class:'behind'},h('b',null,'Savings not complete: '+fmt(m.left)+' behind'),' (compulsory saving to the Emergency fund for the pay starting '+shortDay(m.key+'-01').replace(/ \d{4}$/,'')+'). The money is no longer in your accounts, so the reminder has stopped.'));
+    btn('Save now',()=>entry('savings',null,{goal:'emergency',amt:m.left,must:m.key,from:richAcct(),date:today()}),'p')):h('div',{class:'behind'},h('b',null,'Savings not complete: '+fmt(m.left)+' behind'),' (compulsory saving to the Emergency fund for the pay starting '+shortDay(m.key+'-01').replace(/ \d{4}$/,'')+'). The money is no longer in your accounts, so the reminder has stopped.'));
   if(!due.some(m=>m.key===p.key)&&p.salary)rows.push(h('div',null,h('b',null,'Compulsory saving: '+fmt(Math.round(p.salary*p.groups.save.pct/100))),' ('+p.groups.save.pct+'% of your salary) to the Emergency fund. Saved.'));
   const other=p.base-p.salary;
   if(other>0){
