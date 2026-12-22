@@ -7,10 +7,10 @@
 <style>
 /* Layout: a ledger. One column of ruled boxes, one box per kind of money, amounts in their own column */
 :root{--bg:#eef1f4;--card:#fff;--ink:#141c26;--mute:#55606e;--line:#c5ced8;--accent:#1f3a5f;--on:#fff;
---green:#146c3c;--gtint:#e2f2e8;--blue:#1558b0;--btint:#e3eefb;--red:#b3261e;--rtint:#fbe9e7;--warn:#8a5a00;--violet:#6a3fb5;--vtint:#eee8f9;--g0:#0b6b73;--g0t:#dff3f4;--g1:#9d2a72;--g1t:#f8e5f0;--org:#b8500a;--otint:#fdebdb;--d0:#1558b0;--d1:#146c3c;--d2:#c0392b;--d3:#d9650a;--d4:#a88400;--d5:#0b8a8f;--d6:#b0287a;--d7:#6a3fb5;--d8:#7a4b2a;--d9:#4d6b1f;--d10:#5b6b7c;--d11:#d98ca0;--g2:#5b6b0a;--g2t:#eef2d6;--g3:#475569;--g3t:#e8ecf1;--g4:#7d6400;--g4t:#f7efc6;--g5:#7b4a2d;--g5t:#f3e8de;
+--green:#146c3c;--gtint:#e2f2e8;--blue:#1558b0;--btint:#e3eefb;--red:#b3261e;--rtint:#fbe9e7;--warn:#8a5a00;--violet:#6a3fb5;--teal:#0b7a75;--indigo:#3949ab;--cyan:#0a7ea4;--brown:#8a4b1f;--lime:#5d7a0e;--slate:#4b5b70;--plum:#8e2d8e;--rose:#c2185b;--vtint:#eee8f9;--g0:#0b6b73;--g0t:#dff3f4;--g1:#9d2a72;--g1t:#f8e5f0;--org:#b8500a;--otint:#fdebdb;--d0:#1558b0;--d1:#146c3c;--d2:#c0392b;--d3:#d9650a;--d4:#a88400;--d5:#0b8a8f;--d6:#b0287a;--d7:#6a3fb5;--d8:#7a4b2a;--d9:#4d6b1f;--d10:#5b6b7c;--d11:#d98ca0;--g2:#5b6b0a;--g2t:#eef2d6;--g3:#475569;--g3t:#e8ecf1;--g4:#7d6400;--g4t:#f7efc6;--g5:#7b4a2d;--g5t:#f3e8de;
 --body:Inter,system-ui,sans-serif;--head:"Space Grotesk",Inter,system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#182029;--ink:#e9eef4;--mute:#a3afbd;--line:#374453;--accent:#a9c7f0;--on:#0b1522;--green:#6fd39a;--gtint:#16301f;--blue:#85b8ff;--btint:#14283f;--red:#ff8f85;--rtint:#3a1c1a;--warn:#f0c060;--violet:#c3a6ff;--vtint:#2a1f45;--g0:#5fd0da;--g0t:#10333a;--g1:#f08ac4;--g1t:#3b1a2e;--org:#ffa45c;--otint:#3a2210;--d0:#6aa6f5;--d1:#6fd39a;--d2:#ff8a80;--d3:#ffa45c;--d4:#e6c24a;--d5:#4fd0d4;--d6:#f08ac4;--d7:#b79af0;--d8:#c9966a;--d9:#a9d36a;--d10:#a3afbd;--d11:#e8b4b8;--g2:#c5d85a;--g2t:#2b3010;--g3:#a9b8cc;--g3t:#232c38;--g4:#f0d060;--g4t:#38300f;--g5:#e0a47c;--g5t:#3a2618;;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f141a;--card:#182029;--ink:#e9eef4;--mute:#a3afbd;--line:#374453;--accent:#a9c7f0;--on:#0b1522;--green:#6fd39a;--gtint:#16301f;--blue:#85b8ff;--btint:#14283f;--red:#ff8f85;--rtint:#3a1c1a;--warn:#f0c060;--violet:#c3a6ff;--vtint:#2a1f45;--g0:#5fd0da;--g0t:#10333a;--g1:#f08ac4;--g1t:#3b1a2e;--org:#ffa45c;--otint:#3a2210;--d0:#6aa6f5;--d1:#6fd39a;--d2:#ff8a80;--d3:#ffa45c;--d4:#e6c24a;--d5:#4fd0d4;--d6:#f08ac4;--d7:#b79af0;--d8:#c9966a;--d9:#a9d36a;--d10:#a3afbd;--g2:#c5d85a;--g2t:#2b3010;--g3:#a9b8cc;--g3t:#232c38;--g4:#f0d060;--g4t:#38300f;--g5:#e0a47c;--g5t:#3a2618;;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141a;--card:#182029;--ink:#e9eef4;--mute:#a3afbd;--line:#374453;--accent:#a9c7f0;--on:#0b1522;--green:#6fd39a;--gtint:#16301f;--blue:#85b8ff;--btint:#14283f;--red:#ff8f85;--rtint:#3a1c1a;--warn:#f0c060;--violet:#c3a6ff;--teal:#5fd3cb;--indigo:#9fa8ff;--cyan:#6fd0f0;--brown:#e0b184;--lime:#c3e36a;--slate:#b4c0d2;--plum:#e29be2;--rose:#ff9cc6;--vtint:#2a1f45;--g0:#5fd0da;--g0t:#10333a;--g1:#f08ac4;--g1t:#3b1a2e;--org:#ffa45c;--otint:#3a2210;--d0:#6aa6f5;--d1:#6fd39a;--d2:#ff8a80;--d3:#ffa45c;--d4:#e6c24a;--d5:#4fd0d4;--d6:#f08ac4;--d7:#b79af0;--d8:#c9966a;--d9:#a9d36a;--d10:#a3afbd;--d11:#e8b4b8;--g2:#c5d85a;--g2t:#2b3010;--g3:#a9b8cc;--g3t:#232c38;--g4:#f0d060;--g4t:#38300f;--g5:#e0a47c;--g5t:#3a2618;;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141a;--card:#182029;--ink:#e9eef4;--mute:#a3afbd;--line:#374453;--accent:#a9c7f0;--on:#0b1522;--green:#6fd39a;--gtint:#16301f;--blue:#85b8ff;--btint:#14283f;--red:#ff8f85;--rtint:#3a1c1a;--warn:#f0c060;--violet:#c3a6ff;--teal:#5fd3cb;--indigo:#9fa8ff;--cyan:#6fd0f0;--brown:#e0b184;--lime:#c3e36a;--slate:#b4c0d2;--plum:#e29be2;--rose:#ff9cc6;--vtint:#2a1f45;--g0:#5fd0da;--g0t:#10333a;--g1:#f08ac4;--g1t:#3b1a2e;--org:#ffa45c;--otint:#3a2210;--d0:#6aa6f5;--d1:#6fd39a;--d2:#ff8a80;--d3:#ffa45c;--d4:#e6c24a;--d5:#4fd0d4;--d6:#f08ac4;--d7:#b79af0;--d8:#c9966a;--d9:#a9d36a;--d10:#a3afbd;--g2:#c5d85a;--g2t:#2b3010;--g3:#a9b8cc;--g3t:#232c38;--g4:#f0d060;--g4t:#38300f;--g5:#e0a47c;--g5t:#3a2618;;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body);font-variant-numeric:tabular-nums}
@@ -22,7 +22,7 @@ p{margin:8px 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .mute{color:var(--mute);font-size:13px}.bad,.red{color:var(--red)}.green{color:var(--green)}.blue{color:var(--blue)}.warn{color:var(--warn)}
 .box{--c:var(--accent);--t:var(--card);background:var(--card);border:2px solid var(--c);border-radius:8px;overflow:hidden;margin:0 0 14px}
-.chk{display:flex;align-items:center;gap:10px}.chk input{width:auto;min-height:0}.box.orange{--c:var(--org);--t:var(--otint)}.ncards{display:flex;flex-direction:column;gap:10px;padding:12px 14px 0}.ncard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.nhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.nhead b{font-size:15px}.nnum{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.nnum .big{font-size:26px;font-weight:800}.nnum .amt{margin-left:auto;font-weight:700}.ncard .trk{position:relative;height:16px;border-radius:8px;background:var(--line);overflow:hidden}.ncard .fil{height:100%;border-radius:8px}.ncard .mk{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}.small{font-size:12.5px}.meter{padding:8px 14px}.meter .lab{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.meter .trk{position:relative;height:18px;border-radius:6px;background:var(--line);overflow:hidden}.meter .fil{height:100%}.meter .mk{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}.box.plan{--c:var(--g1);--t:var(--g1t)}.box.plan tr.done td:not(:first-child){opacity:.55;text-decoration:line-through}.pls{display:flex;flex-direction:column;gap:10px;padding:12px 14px 0}.pl{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}.pl.near{border-color:var(--org);box-shadow:inset 4px 0 0 var(--org)}.pl.late{border-color:var(--red)}.pl.done{opacity:.6}.pl.done .pi b{text-decoration:line-through}.cal{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:var(--g1t);color:var(--g1);padding:5px 0;line-height:1.1}.cal b{font-size:22px}.cal small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.pi{display:flex;flex-direction:column;gap:2px;min-width:0}.pi b{font-size:15px;overflow-wrap:anywhere}.pi span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}.chip{align-self:flex-start;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}.chip.soon{background:#ffd21f;color:#2b2200;font-size:12.5px;padding:3px 10px;box-shadow:0 0 0 2px rgba(255,210,31,.35)}.chip.blink{animation:fadeyg 1.4s ease-in-out infinite}@keyframes fadeyg{0%,100%{background:#ffd21f;color:#2b2200;box-shadow:0 0 0 2px rgba(255,210,31,.45)}50%{background:#2fcf7a;color:#06240f;box-shadow:0 0 0 4px rgba(47,207,122,.4)}}@media (prefers-reduced-motion:reduce){.chip.blink{animation-duration:3s}}.chip.big{font-size:13px;padding:4px 12px}.chip.blinkr{animation:fadeyr 1.4s ease-in-out infinite}@keyframes fadeyr{0%,100%{background:#ffd21f;color:#2b2200;box-shadow:0 0 0 2px rgba(255,210,31,.45)}50%{background:#e0342b;color:#fff;box-shadow:0 0 0 4px rgba(224,52,43,.35)}}@media (prefers-reduced-motion:reduce){.chip.blinkr{animation-duration:3s}}.chip.red{background:var(--rtint);color:var(--red)}.chip.ok{background:var(--gtint,#e3f4ea);color:var(--green)}.nhead .chip{margin:0}.pr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.pr b{font-size:15px;white-space:nowrap}.tick{width:28px;height:28px;min-height:0;padding:0;border:2px solid var(--g1);border-radius:7px;background:var(--card);color:#fff;font:700 18px/1 system-ui;display:grid;place-items:center}.tick.on{background:var(--green);border-color:var(--green)}.reminders{padding:10px 14px 0}.remind{margin:0 0 6px;padding:9px 11px;border-left:4px solid var(--org);background:var(--otint);color:var(--ink);border-radius:6px;font-size:14px}.remind.late{border-color:var(--red);background:var(--rtint)}.box.amber{--c:var(--warn)}.box.green{--c:var(--green);--t:var(--gtint)}.box.blue{--c:var(--blue);--t:var(--btint)}.box.red{--c:var(--red);--t:var(--rtint)}.box.violet{--c:var(--violet);--t:var(--vtint)}.box.g0{--c:var(--g0);--t:var(--g0t)}.box.g1{--c:var(--g1);--t:var(--g1t)}.box.g2{--c:var(--g2);--t:var(--g2t)}.box.g3{--c:var(--g3);--t:var(--g3t)}.box.g4{--c:var(--g4);--t:var(--g4t)}.box.g5{--c:var(--g5);--t:var(--g5t)}
+.chk{display:flex;align-items:center;gap:10px}.chk input{width:auto;min-height:0}.box.orange{--c:var(--org);--t:var(--otint)}.ncards{display:flex;flex-direction:column;gap:10px;padding:12px 14px 0}.ncard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}.nhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.nhead b{font-size:15px}.nnum{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;margin:4px 0 8px}.nnum .big{font-size:26px;font-weight:800}.nnum .amt{margin-left:auto;font-weight:700}.ncard .trk{position:relative;height:16px;border-radius:8px;background:var(--line);overflow:hidden}.ncard .fil{height:100%;border-radius:8px}.ncard .mk{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}.small{font-size:12.5px}.bgs.shr{color:var(--org);font-weight:600}.meter{padding:8px 14px}.meter .lab{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:4px}.meter .trk{position:relative;height:18px;border-radius:6px;background:var(--line);overflow:hidden}.meter .fil{height:100%}.meter .mk{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink)}.box.plan{--c:var(--g1);--t:var(--g1t)}.box.plan tr.done td:not(:first-child){opacity:.55;text-decoration:line-through}.pls{display:flex;flex-direction:column;gap:10px;padding:12px 14px 0}.pl{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}.pl.near{border-color:var(--org);box-shadow:inset 4px 0 0 var(--org)}.pl.late{border-color:var(--red)}.pl.done{opacity:.6}.pl.done .pi b{text-decoration:line-through}.cal{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;background:var(--g1t);color:var(--g1);padding:5px 0;line-height:1.1}.cal b{font-size:22px}.cal small{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.pi{display:flex;flex-direction:column;gap:2px;min-width:0}.pi b{font-size:15px;overflow-wrap:anywhere}.pi span{font-size:13px;color:var(--mute);overflow-wrap:anywhere}.chip{align-self:flex-start;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}.chip.soon{background:#ffd21f;color:#2b2200;font-size:12.5px;padding:3px 10px;box-shadow:0 0 0 2px rgba(255,210,31,.35)}.chip.blink{animation:fadeyg 1.4s ease-in-out infinite}@keyframes fadeyg{0%,100%{background:#ffd21f;color:#2b2200;box-shadow:0 0 0 2px rgba(255,210,31,.45)}50%{background:#2fcf7a;color:#06240f;box-shadow:0 0 0 4px rgba(47,207,122,.4)}}@media (prefers-reduced-motion:reduce){.chip.blink{animation-duration:3s}}.chip.big{font-size:13px;padding:4px 12px}.chip.blinkr{animation:fadeyr 1.4s ease-in-out infinite}@keyframes fadeyr{0%,100%{background:#ffd21f;color:#2b2200;box-shadow:0 0 0 2px rgba(255,210,31,.45)}50%{background:#e0342b;color:#fff;box-shadow:0 0 0 4px rgba(224,52,43,.35)}}@media (prefers-reduced-motion:reduce){.chip.blinkr{animation-duration:3s}}.chip.red{background:var(--rtint);color:var(--red)}.chip.ok{background:var(--gtint,#e3f4ea);color:var(--green)}.nhead .chip{margin:0}.pr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.pr b{font-size:15px;white-space:nowrap}.tick{width:28px;height:28px;min-height:0;padding:0;border:2px solid var(--g1);border-radius:7px;background:var(--card);color:#fff;font:700 18px/1 system-ui;display:grid;place-items:center}.tick.on{background:var(--green);border-color:var(--green)}.reminders{padding:10px 14px 0}.remind{margin:0 0 6px;padding:9px 11px;border-left:4px solid var(--org);background:var(--otint);color:var(--ink);border-radius:6px;font-size:14px}.remind.late{border-color:var(--red);background:var(--rtint)}.box.amber{--c:var(--warn)}.box.green{--c:var(--green);--t:var(--gtint)}.box.blue{--c:var(--blue);--t:var(--btint)}.box.red{--c:var(--red);--t:var(--rtint)}.box.violet{--c:var(--violet);--t:var(--vtint)}.box.teal{--c:var(--teal);--t:color-mix(in srgb,var(--teal) 13%,var(--card))}.box.indigo{--c:var(--indigo);--t:color-mix(in srgb,var(--indigo) 13%,var(--card))}.box.cyan{--c:var(--cyan);--t:color-mix(in srgb,var(--cyan) 13%,var(--card))}.box.brown{--c:var(--brown);--t:color-mix(in srgb,var(--brown) 13%,var(--card))}.box.lime{--c:var(--lime);--t:color-mix(in srgb,var(--lime) 13%,var(--card))}.box.slate{--c:var(--slate);--t:color-mix(in srgb,var(--slate) 13%,var(--card))}.box.plum{--c:var(--plum);--t:color-mix(in srgb,var(--plum) 13%,var(--card))}.box.rose{--c:var(--rose);--t:color-mix(in srgb,var(--rose) 13%,var(--card))}.box.g0{--c:var(--g0);--t:var(--g0t)}.box.g1{--c:var(--g1);--t:var(--g1t)}.box.g2{--c:var(--g2);--t:var(--g2t)}.box.g3{--c:var(--g3);--t:var(--g3t)}.box.g4{--c:var(--g4);--t:var(--g4t)}.box.g5{--c:var(--g5);--t:var(--g5t)}
 .box.gx{--t:color-mix(in srgb,var(--c) 18%,var(--card))}
 .box.goal button.s{background:var(--t);color:var(--c);border-color:var(--c)}
 .box.goal .blue{color:var(--c)}
@@ -55,7 +55,7 @@ p{margin:8px 0}
 .wt small{color:var(--mute);font-size:12px}
 @media (prefers-reduced-motion:reduce){.box.wallet.flash>header::before,.box.wallet.flash::after,.box.wallet.flash>header::after{animation:none;opacity:0}}
 
-.bgwrap{display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}.bgt{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--card);min-width:0}.bgt.first{border-color:var(--violet);background:var(--vtint)}.bgt.extra{background:var(--btint);border-color:var(--blue)}.bgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bgn b{font:700 16px var(--head)}.bgv{text-align:right}.bgv b{font:800 16px var(--head)}.bgs{font-size:13px;color:var(--mute)}.bgt .bar{margin-top:0}.bgcap{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.segbar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;margin:6px 0}.segbar i{display:block;min-width:4px}.seglg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.seglg em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.safe{display:flex;flex-direction:column;gap:2px;margin:12px;padding:12px 14px;border-radius:12px;background:var(--vtint);border:1.5px solid var(--violet)}.bigsafe{font:800 28px/1.15 var(--head);color:var(--violet)}.alerts{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px}.al{padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;border-left:4px solid currentColor;background:color-mix(in srgb,currentColor 10%,var(--card))}.bgempty{display:flex;flex-direction:column;gap:8px}
+.bgwrap{display:flex;flex-direction:column;gap:10px;padding:0 12px 12px}.bgt{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;background:var(--card);min-width:0}.bgt.first{border-color:var(--violet);background:var(--vtint)}.bgt.extra{background:var(--btint);border-color:var(--blue)}.bgh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.bgn b{font:700 16px var(--head)}.bgv{text-align:right}.bgv b{font:800 16px var(--head)}.bgs{font-size:13px;color:var(--mute)}.bgt .bar{margin-top:0}.bgcap{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.segbar{display:flex;height:18px;border-radius:9px;overflow:hidden;gap:2px;margin:6px 0}.segbar i{display:block;min-width:4px}.seglg{display:grid;grid-template-columns:1fr;gap:0;font-size:13.5px;margin-top:6px}.seglg>span{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}.seglg>span:last-child{border-bottom:0}.seglg>span>i{margin-left:auto;font-style:normal;color:var(--mute);font-size:12px;min-width:34px;text-align:right}.seglg>span>b{min-width:92px;text-align:right}.seglg em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}.safe{display:flex;flex-direction:column;gap:2px;margin:12px;padding:12px 14px;border-radius:12px;background:var(--vtint);border:1.5px solid var(--violet)}.bigsafe{font:800 28px/1.15 var(--head);color:var(--violet)}.alerts{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px}.al{padding:8px 10px;border-radius:8px;font-size:13px;font-weight:700;border-left:4px solid currentColor;background:color-mix(in srgb,currentColor 10%,var(--card))}.bgempty{display:flex;flex-direction:column;gap:8px}
 #terms{display:flex;flex-direction:column;gap:12px;max-width:640px;margin:0 auto}.tchead{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:12px;background:var(--vtint);border:1.5px solid var(--violet)}.tchead b{font:800 20px var(--head);color:var(--violet)}.tcdrop{border:1.5px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.tcdrop summary{cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px;font:700 16px var(--head);list-style:none}.tcdrop summary::-webkit-details-marker{display:none}.tcdrop summary::after{content:"▾";margin-left:auto;padding-left:8px}.tcdrop[open] summary::after{content:"▴"}.tcdrop small{font-weight:500;color:var(--mute)}.tcprog{height:4px;background:var(--line)}.tcprog i{display:block;height:100%;width:0;background:var(--violet);transition:width .15s}.tcbox{max-height:52vh;overflow-y:auto;padding:4px 14px 14px;-webkit-overflow-scrolling:touch;line-height:1.5}.tcbox.static{max-height:55vh;border:1.5px solid var(--line);border-radius:10px;margin:8px 0}.tcs h3{font:700 15px var(--head);margin:14px 0 4px}.tcs p{margin:4px 0;font-size:14px}.tchint{margin:0;font-size:13px;color:var(--mute);font-weight:600}.tchint.ok{color:var(--green)}.tcok{display:flex;flex-direction:row;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);font-weight:600}.tcok input{width:22px;height:22px;flex:none;margin:1px 0 0}.tcok input:disabled+span{opacity:.5}
 button:disabled{opacity:.4;cursor:not-allowed}
 .sugwrap{position:relative}.sug{margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;max-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}.sug li.typed{font-style:italic;border-bottom:1px solid var(--line)}.sug li{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:15px}.sug li:hover,.sug li.on{background:var(--vtint)}
@@ -81,7 +81,7 @@ input[readonly]{background:var(--bg);font-weight:700}
 .dz{margin:10px 0 0}
 .check{margin:10px 0 0;padding:8px 10px;border:2px solid #e0a800;border-radius:8px;background:#fff4d6;color:#3a2800;font-weight:600}
 .binrow{padding:8px 0;border-bottom:1px solid var(--line)}.binrow:last-child{border-bottom:0}.binlbl{margin-bottom:6px;overflow-wrap:anywhere}.binrow .btns button{padding:6px 11px;font-size:13px}.sheet h3{margin:14px 0 2px;font-size:14px}
-.opt{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
+.ln{border-left:4px solid var(--c);background:var(--t);border-radius:8px;padding:8px 10px;margin:6px 0}.ln b{color:var(--c)}.ln.inc{--c:var(--green);--t:var(--gtint)}.ln.emg{--c:var(--blue);--t:var(--btint)}.ln.oth{--c:var(--violet);--t:var(--vtint)}.opt{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
 .must b{font:800 16px var(--head)}
 .must button{padding:6px 12px}
 .must .mute2{font-size:13px;color:#3a2800}
@@ -110,7 +110,7 @@ button.d{color:var(--red)}
 button.green,button.blue,button.red{border:2px solid currentColor;font-weight:600}
 button.orange,button.violet,button.teal{border:2px solid currentColor;font-weight:600}button.orange{background:var(--otint);color:var(--org)}button.violet{background:var(--vtint);color:var(--violet)}button.teal{background:var(--g0t);color:var(--g0)}button.green{background:var(--gtint)}button.blue{background:var(--btint)}button.red{background:var(--rtint)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.pnav{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.pnav .plab{flex:1;text-align:center;min-width:0}.pnav .plab b{display:block}.pnav .plab small{color:var(--mute)}
+.pnav{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.pnav .plab{flex:1;text-align:center;min-width:0}.pnav .plab{border:1.5px solid var(--violet);border-radius:12px;padding:6px 8px;background:color-mix(in srgb,var(--violet) 10%,var(--card))}.pnav .plab b{display:block;color:var(--violet);font-size:16px}.pnav .plab small{color:var(--teal);font-weight:700;font-size:13px}.pnav button{color:var(--violet);border-color:var(--violet)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
 .actions .wide{grid-column:1/-1}
@@ -271,8 +271,21 @@ function plan(cfg,txs,key){
   const earned=txs.filter(t=>t.type==='income'&&(t.cat==='salary'?payKeyOf(cfg,t.date):keyOf(cfg,t.date))===key&&counts(t));
   const groups={},income=earned.reduce((a,t)=>a+t.amt,0),paid=earned.some(t=>t.cat==='salary'),set=st?st.amt:0,base=set+income,salary=earned.filter(t=>t.cat==='salary').reduce((a,t)=>a+t.amt,0);
   /* loans first: repayments, interest and fees come off the top; savings stay a fixed share of the pay; needs and wants share what is left */
-  const loansDone=repaid+interest,loans=loansDone+reserve,lentNet=lentOut-collected,saveLim=Math.round(base*split.save/100),rest=base-loans-Math.max(0,lentNet)-saveLim,avail=Math.max(0,rest),nw=split.needs+split.wants,
-    needsLim=nw?Math.round(avail*split.needs/nw):0,lim={needs:needsLim,wants:avail-needsLim,save:saveLim};
+  const loansDone=repaid+interest,loans=loansDone+reserve,lentNet=lentOut-collected,gate=(set+salary)>0,xt=gate?earned.filter(t=>t.cat!=='salary'):[],salBase=gate?set+salary:base,
+    saveSal=Math.round(Math.max(0,salBase-(split.on==='after'?loans:0))*split.save/100);
+  /* savings are a share of the salary only (or of what is left of it after loans); extra income has shares of its own */
+  let xSave=0,xN=0,xW=0;
+  for(const t of xt){const xs=t.xs||split,sv=Math.round(t.amt*xs.save/100),rs=t.amt-sv,nn=xs.needs+xs.wants,nP=nn?Math.round(rs*xs.needs/nn):0;xSave+=sv;xN+=nP;xW+=rs-nP}
+  const saveLim=saveSal+xSave,rest=base-loans-Math.max(0,lentNet)-saveLim,avail=Math.max(0,rest),nw=split.needs+split.wants,
+    extraE=Math.min(avail,xN+xW),avail0=avail-extraE,
+    needs0=nw?Math.round(avail0*split.needs/nw):0,wants0=avail0-needs0;
+  /* needs and wants lend to each other: an overrun in one shrinks the other. Extra income (not salary) first refills what was taken, then is shared by the split. */
+  let nL=needs0,wL=wants0,xE=extraE;const sN=gsum.needs,sW=gsum.wants,shrunk={needs:0,wants:0};
+  const lendTo=(over,lack)=>{let d=over-lack;const cover=Math.max(0,Math.min(xE,d));xE-=cover;d-=cover;return{cover,d}};
+  if(sN>nL){const r=lendTo(sN,nL),take=Math.max(0,Math.min(r.d,wL-sW));nL+=r.cover+take;wL-=take;shrunk.wants=take}
+  else if(sW>wL){const r=lendTo(sW,wL),take=Math.max(0,Math.min(r.d,nL-sN));wL+=r.cover+take;nL-=take;shrunk.needs=take}
+  if(xE>0){const xn=xN+xW,nA=xn?Math.round(xE*xN/xn):(nw?Math.round(xE*split.needs/nw):0);nL+=nA;wL+=xE-nA}
+  const needsLim=nL,lim={needs:nL,wants:wL,save:saveLim};
   for(const g in GROUPS){
     const limit=base?lim[g]:0,used=g==='save'?saved:gsum[g];
     groups[g]={limit,used,left:limit-used,pct:split[g]};
@@ -280,7 +293,7 @@ function plan(cfg,txs,key){
   const shortfall=Math.max(0,-rest),poolIn=borrowed+Math.max(0,-lentNet),poolNet=Math.max(0,poolIn-(base?shortfall:0)),over=Math.max(0,-groups.needs.left)+Math.max(0,-groups.wants.left),
     poolLeft=Math.max(0,poolNet-over),spendable=Math.max(0,groups.needs.left)+Math.max(0,groups.wants.left)+poolLeft;
   const days=today()>=per.start&&today()<=per.end?Math.round((new Date(per.next+'T12:00')-new Date(today()+'T12:00'))/864e5):0;
-  return{...per,groups,cats,gs,repaid,interest,loans,loansDone,reserve,reserveList,lentOut:Math.max(0,lentNet),back:Math.max(0,-lentNet),borrowed,shortfall:base?shortfall:0,poolNet,poolLeft,spendable,days,income,paid,set,base,salary,since:st?st.at:0};
+  return{...per,groups,shrunk,extras:xt,saveOn:split.on==='after'?'after':'salary',cats,gs,repaid,interest,loans,loansDone,reserve,reserveList,lentOut:Math.max(0,lentNet),back:Math.max(0,-lentNet),borrowed,shortfall:base?shortfall:0,poolNet,poolLeft,spendable,days,income,paid,set,base,salary,since:st?st.at:0};
 }
 /* the shares can be changed only in the 7 days before payday, and until that salary is recorded */
 function sharesWindow(){
@@ -300,7 +313,7 @@ function mustList(c,txs){
   }
   /* a saving tagged with an old period name (the payday was changed afterwards) still counts for the period its date falls in */
   const strays=txs.filter(t=>t.must&&t.type==='savings'&&!by[t.must]);
-  return Object.keys(by).sort().map(k=>{const pe=period(c,k),need=Math.round(by[k].sal*splitOf(c,k).save/100),paid=(got[k]||0)+strays.filter(t=>t.date>=pe.start&&t.date<=pe.end).reduce((a,t)=>a+t.amt,0);return{key:k,sal:by[k].sal,need,paid,left:need-paid,from:by[k].from}}).filter(x=>x.left>0);
+  return Object.keys(by).sort().map(k=>{const pe=period(c,k),sp=splitOf(c,k),need=Math.round(Math.max(0,by[k].sal-(sp.on==='after'?plan(c,txs,k).loans:0))*sp.save/100),paid=(got[k]||0)+strays.filter(t=>t.date>=pe.start&&t.date<=pe.end).reduce((a,t)=>a+t.amt,0);return{key:k,sal:by[k].sal,need,paid,left:need-paid,from:by[k].from}}).filter(x=>x.left>0);
 }
 /* 'over' above the limit, 'near' from 80% */
 const level=(used,limit)=>used>limit?'over':limit>0&&used>=limit*0.8?'near':'';
@@ -588,7 +601,7 @@ function payBar(p){
   if(!segs.length)return null;
   return h('div',{class:'pad'},h('div',{class:'bgcap'},'Where this pay goes'),
     h('div',{class:'segbar',role:'img','aria-label':segs.map(x=>x[1]+' '+fmt(x[2])).join(', ')},segs.map(([k,,v])=>h('i',{style:'flex:'+v+' 1 0;background:'+SEGC[k]}))),
-    h('div',{class:'seglg'},segs.map(([k,n,v])=>h('span',null,h('em',{style:'background:'+SEGC[k]}),n+' ',h('b',null,fmt(v))))));
+    h('div',{class:'seglg'},segs.map(([k,n,v])=>h('span',null,h('em',{style:'background:'+SEGC[k]}),h('span',null,n),h('i',null,pct(v,segs.reduce((a,x)=>a+x[2],0))+'%'),h('b',null,fmt(v))))));
 }
 /* what is taken off the pay before the limits are worked out */
 function firstTile(p){
@@ -606,7 +619,8 @@ function groupTile(p,g){
   const per=!isSave&&p.days&&x.left>0?' · About '+num(Math.floor(x.left/p.days/100)*100)+' a day':'';
   return h('div',{class:'bgt'},h('div',{class:'bgh'},h('div',{class:'bgn'},h('b',null,GROUPS[g]),h('span',{class:'mute'},' '+x.pct+'%')),h('div',{class:'bgv'},h('b',{class:cls},val))),
     isSave?h('div',{class:'bar thick',style:'--c:var(--blue)'},h('i',{style:'width:'+Math.max(0,Math.min(100,x.limit?x.used/x.limit*100:0))+'%'})):meter(x.used,x.limit),
-    h('div',{class:'bgs'},(isSave?'Saved ':'Used ')+fmt(x.used)+' of '+fmt(x.limit)+per));
+    h('div',{class:'bgs'},(isSave?'Saved ':'Used ')+fmt(x.used)+' of '+fmt(x.limit)+per),
+    !isSave&&p.shrunk&&p.shrunk[g]>0?h('div',{class:'bgs shr'},'Reduced by '+fmt(p.shrunk[g])+' to cover '+(g==='wants'?'Needs':'Wants')+' overspending'):null);
 }
 function budgetBox(p){
   const w=warnings(p),cur=p.key===keyOf(cfg,today()),tone='violet';
@@ -624,7 +638,7 @@ function budgetBox(p){
     w.length?h('div',{class:'alerts'},w.map(([cls,text])=>h('div',{class:'al '+cls},text))):null,
     payBar(p),
     h('div',{class:'bgwrap'},firstTile(p),groupTile(p,'needs'),groupTile(p,'wants'),groupTile(p,'save'),extra.length?h('div',{class:'bgt extra'},h('div',{class:'bgcap'},'Extra money, not income'),...extra):null),
-    h('div',{class:'pad'},h('div',{class:'mute'},'Based on '+[p.set?fmt(p.set)+' set aside':'',p.income?'income of '+fmt(p.income):''].filter(Boolean).join(' plus ')+'.'),
+    h('div',{class:'pad'},(p.set||p.income)?h('div',{class:'ln inc'},[p.set?fmt(p.set)+' set aside':'',p.income?h('b',null,'Income '+fmt(p.income)):''].filter(Boolean).reduce((a,x,i)=>i?[...a,' + ',x]:[x],[])):null,
       ...mustRows(p),
       cur&&(!cfg.start||p.set)?h('div',{class:'btns'},btn(p.set?'Change starting budget':'Set a starting budget',startForm,'s')):null,
       h('div',{class:'mute'},p.days?p.days+(p.days===1?' day':' days')+' to next salary, '+shortDay(p.next)+'.':'Next salary '+shortDay(p.next)+'.')));
@@ -641,7 +655,7 @@ function budget(){
   };
   return[h('div',{class:'months'},btn('‹',()=>move(-1)),h('h3',null,span(p)+' '+p.end.slice(0,4)),btn('›',()=>move(1))),
     budgetBox(p),
-    h('div',{class:'btns'},btn('Payday or salary account',payForm2),btn('Change shares',sharesForm)),
+    h('div',{class:'btns'},btn('Payday or salary account',payForm2),btn('Change shares',sharesForm),p.extras&&p.extras.length?btn('Extra income shares',()=>extraList(p)):null),
     (w=>h('p',{class:'mute'},w.open?(w.after?'You have 2 days after recording your salary to change the shares, until '+w.until+'. After that they lock until the next window.':'Shares can be changed now, until your salary arrives on '+shortDay(w.per.start)+'. After that they stay open for 2 days, then lock.'):'Shares are locked at '+Object.values(splitOf(cfg,w.key)).join(' / ')+' for the pay starting '+shortDay(w.per.start)+(w.per.start&&!plan(cfg,txList(),w.key).paid?'. You can change them from '+shortDay(w.opens)+'.':', because the salary is recorded.')))(sharesWindow()),
     group('needs'),group('wants'),expenseBox(p),
     h('p',{class:'mute'},'Savings counts money saved in this period, less any withdrawn. Money you lend is not counted.')];
@@ -768,7 +782,7 @@ const binButton=()=>btn('Removed items'+(binCount()?' ('+binCount()+')':''),binS
 function reports(){
   const list=txList(),ms=Array.from({length:12},(_,i)=>shift(month,-i)),rs=ms.map(m=>calc(cfg,list,m)),cur=rs[0];
   const cols=[['Income','income','green'],['Expenses','expense','red'],['Saved','savings','blue'],['Withdrawn','withdraw','blue'],['Borrowed','borrowed','red'],['Repaid','repay','red'],['Lent','lend','blue'],['Paid back','collect','blue'],['Left','after','']];
-  const grid=(title,first,rows)=>box('',title,null,h('div',{class:'scroll'},h('table',null,h('tr',null,h('th',null,first),cols.map(([l,,t])=>h('th',{class:t},l))),rows.map(([label,set,cls])=>h('tr',{class:cls},h('td',null,label),cols.map(([,k])=>h('td',null,num(set.reduce((s,r)=>s+r.sum[k],0)))))))));
+  const grid=(title,first,rows)=>box(title.startsWith('Quarters')?'indigo':'teal',title,null,h('div',{class:'scroll'},h('table',null,h('tr',null,h('th',null,first),cols.map(([l,,t])=>h('th',{class:t},l))),rows.map(([label,set,cls])=>h('tr',{class:cls},h('td',null,label),cols.map(([,k])=>h('td',null,num(set.reduce((s,r)=>s+r.sum[k],0)))))))));
   return[monthNav(),categoryBox('red','Where the money went','cats',cur.spent,cur.sum.expense,'No expenses this month.'),
     grid('Month by month (Ksh)','Month',[...ms.map((m,i)=>[mname(m),[rs[i]]]),['12 months',rs,'total']]),
     grid('Quarters (Ksh)','3 months to',[0,1,2,3].map(i=>[mname(ms[i*3]),rs.slice(i*3,i*3+3)]))];
@@ -1160,6 +1174,7 @@ function entry(type,old,preset={}){
       if(who){if(oldFee)setCharge(oldOwner,old.id,0);if(extra)setCharge(key,next.id,extra,t.date)}
     }else{
       const id=uid();saveTx({...t,id,at:now,tz});
+      if(type==='income'&&t.cat!=='salary'){const pp=plan(cfg,txList(),keyOf(cfg,t.date));if(pp.set+pp.salary>0)setTimeout(()=>extraSplitForm(id),150)}
       if(who&&extra)setCharge(key,id,extra,t.date);
       if(fee>0)saveTx({type:'expense',date:t.date,amt:fee,cat:'fees',item:'Transaction charge',why:'Fee for '+(t.item||(type==='cashout'?'withdrawal':type==='cashin'?'deposit':type==='xfer'?'transfer':TYPES[type].toLowerCase())),...(type==='expense'?{grp:grpNow}:{}),from:t.from,to:'',goal:'',debt:'',person:'',note:'',id:uid(),at:now,tz,parent:id});
     }
@@ -1288,16 +1303,33 @@ function startForm(){
     put(old?{...old,amt}:{key,amt,date:today(),at:Date.now()});
   },old?twoTap('Remove',()=>{put(null);$('.veil').remove();render()}):null);
 }
+/* extra income (not salary) has its own shares, chosen when it is recorded and changeable later */
+function extraSplitForm(id){
+  const t=txList().find(x=>x.id===id);if(!t)return;
+  const k=keyOf(cfg,t.date),x=t.xs||splitOf(cfg,k);
+  sheet('Shares for this extra income',[h('p',null,fmt(t.amt)+' from '+(t.item||'extra income')+'. Choose how only this money is shared. Your salary shares do not change.'),
+    field('Needs %','needs',x.needs,{inputmode:'numeric'}),field('Wants %','wants',x.wants,{inputmode:'numeric'}),field('Savings %','save',x.save,{inputmode:'numeric'}),
+    h('p',{class:'mute'},'Anything this money is used to refill, such as Wants that were reduced by Needs overspending, is covered first.')],f=>{
+    const pc=['needs','wants','save'].map(q=>Number((f[q]||'').trim()||NaN));
+    if(pc.some(v=>!Number.isInteger(v)||v<0)||pc[0]+pc[1]+pc[2]!==100)return'The three shares must be whole numbers that add up to 100';
+    saveTx({...t,xs:{needs:pc[0],wants:pc[1],save:pc[2]},edited:Date.now()});
+  });
+}
+function extraList(p){
+  const l=(p.extras||[]);
+  sheet('Extra income this pay',[l.length?table(['Extra income (tap to set shares)','Ksh'],l.map(t=>tr([[t.item||'Extra income',h('div',{class:'mute'},day(t.date)+' · '+(t.xs?[t.xs.needs,t.xs.wants,t.xs.save].join(' / '):'default shares'))],num(t.amt)],()=>{$('.veil').remove();extraSplitForm(t.id)}))):h('p',null,'No extra income in this pay yet.')],()=>null);
+}
 function sharesForm(){
   const w=sharesWindow();
-  if(!w.open){sheet('Budget shares',[h('p',null,'The shares are locked at '+Object.values(splitOf(cfg,w.key)).join(' / ')+' (Needs / Wants / Savings).'),h('p',{class:'mute'},'You can change them in the 7 days before payday, from '+shortDay(w.opens)+', and for 2 days after you record your salary. Then they lock until the next window.')],()=>null);return}
+  if(!w.open){sheet('Budget shares',[h('p',null,'The shares are locked at '+(x=>[x.needs,x.wants,x.save].join(' / '))(splitOf(cfg,w.key))+' (Needs / Wants / Savings). Savings are taken from '+(splitOf(cfg,w.key).on==='after'?'your salary after loans due.':'your whole salary.')),h('p',{class:'mute'},'You can change them in the 7 days before payday, from '+shortDay(w.opens)+', and for 2 days after you record your salary. Then they lock until the next window.')],()=>null);return}
   const x=splitOf(cfg,w.key);
   sheet('Shares for the pay starting '+shortDay(w.per.start),[field('Needs %','needs',x.needs,{inputmode:'numeric'}),field('Wants %','wants',x.wants,{inputmode:'numeric'}),field('Savings %','save',x.save,{inputmode:'numeric'}),
-    h('p',{class:'mute'},'Savings % of your salary goes to the Emergency fund and is compulsory. After the salary is recorded you have 2 more days, then these lock until the next window.')],f=>{
+    h('label',null,'Take the savings share from',(()=>{const e=h('select',{name:'on',id:'f-on'},h('option',{value:'salary'},'The whole salary paid'),h('option',{value:'after'},'The salary left after loans due (set aside or paid)'));e.value=x.on==='after'?'after':'salary';return e})()),
+    h('p',{class:'mute'},'Savings apply to your salary only. Extra income, such as a bonus or side income, gets shares of its own when you record it. Savings % of your salary goes to the Emergency fund and is compulsory. After the salary is recorded you have 2 more days, then these lock until the next window.')],f=>{
     const again=sharesWindow();if(!again.open)return'The window to change shares has closed.';
     const pc=['needs','wants','save'].map(k=>Number(f[k].trim()||NaN));
     if(pc.some(v=>!Number.isInteger(v)||v<0)||pc[0]+pc[1]+pc[2]!==100)return'The three shares must be whole numbers that add up to 100';
-    const sharesBy={...(cfg.sharesBy||{}),[again.key]:{needs:pc[0],wants:pc[1],save:pc[2]}};cfg={...cfg,sharesBy};saveCfg({sharesBy});payKey=null;
+    const sharesBy={...(cfg.sharesBy||{}),[again.key]:{needs:pc[0],wants:pc[1],save:pc[2],on:f.on==='after'?'after':'salary'}};cfg={...cfg,sharesBy};saveCfg({sharesBy});payKey=null;
   });
 }
 function payForm2(){
@@ -1683,7 +1715,7 @@ function openingScreen(){
 }
 /* ---------- shell ---------- */
 /* ---------- analysis tab: every chart is drawn from the entries and updates by itself ---------- */
-let aRange='6',aPeriod=null;
+let aRange='6',aPeriod=null,aInit=true;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kfmt=c=>{const v=Math.abs(c)/100;return(c<0?'-':'')+(v>=1e6?(v/1e6).toFixed(1).replace(/\.0$/,'')+'M':v>=1e3?(v/1e3).toFixed(v>=1e4?0:1).replace(/\.0$/,'')+'k':Math.round(v))};
 const pct=(a,b)=>b>0?Math.round(a/b*100):0;
@@ -1745,6 +1777,7 @@ function analysis(){
   const list=txList(),cur=today().slice(0,7);
   if(!list.length)return[h('h2',null,'Analysis'),box('','Nothing to analyse yet',null,empty('Record your first income or expense. Every chart here builds itself from your entries.'))];
   const curK=keyOf(cfg,today()),firstD=list.reduce((a,t)=>t.date<a?t.date:a,today()),firstK=keyOf(cfg,firstD);
+  if(aInit){aInit=false;aPeriod=curK}
   if(aPeriod&&(aPeriod>curK||aPeriod<firstK))aPeriod=null;
   let ms=[];if(aPeriod)ms=[aPeriod];else{let m=curK;const want=aRange==='all'?240:+aRange;for(let i=0;i<want&&m>=firstK;i++){ms.unshift(m);m=shift(m,-1)}}
   if(!ms.length)ms=[curK];
@@ -1761,21 +1794,21 @@ function analysis(){
   const dEnd=isCur?today():P1.end,days=Math.max(1,Math.round((new Date(dEnd+'T12:00')-new Date(P0.start+'T12:00'))/864e5)+1);
   const repay=sumKey(rs,'repay'),borrowedT=sumKey(rs,'borrowed'),collectT=sumKey(rs,'collect'),lendT=sumKey(rs,'lend'),reservP=plan(cfg,txList(),curK),reserve=isCur?(reservP.reserve||0):0,left=income+borrowedT+collectT-exp-sv-repay-lendT-reserve,pRepay=sumKey(pr,'repay');
   const out=[];
-  out.push(h('h2',null,'Analysis'),h('div',{class:'btns'},[['3','3 months'],['6','6 months'],['12','12 months'],['all','All time']].map(([k,l])=>btn(l,()=>{aRange=k;aPeriod=null;render()},'s '+(k===aRange&&!aPeriod?'p':'')))),
+  out.push(h('h2',null,'Analysis'),h('div',{class:'btns'},btn('This pay period',()=>{aPeriod=curK;render()},'s '+(aPeriod===curK?'p':'')),[['3','3 months'],['6','6 months'],['12','12 months'],['all','All time']].map(([k,l])=>btn(l,()=>{aRange=k;aPeriod=null;render()},'s '+(k===aRange&&!aPeriod?'p':'')))),
     h('div',{class:'pnav'},btn('◀',()=>{const k=aPeriod||curK;if(!aPeriod){aPeriod=k;render()}else if(shift(k,-1)>=firstK){aPeriod=shift(k,-1);render()}},'s'),
       h('div',{class:'plab'},h('b',null,aPeriod?(aPeriod===curK?'This pay period':'Pay period of '+mname(aPeriod)):'Pick one pay period'),h('small',null,aPeriod?periodTxt:'Use the arrows to look at one payday-to-payday period')),
       btn('▶',()=>{if(aPeriod&&aPeriod<curK){aPeriod=shift(aPeriod,1);render()}else if(!aPeriod){aPeriod=curK;render()}},'s'),
       aPeriod&&aPeriod!==curK?btn('This period',()=>{aPeriod=curK;render()},'s p'):null));
   /* 1 at a glance */
   const stat=(l,v,tone,sub)=>h('div',{class:'stat '+tone},h('span',null,l),h('b',null,v),sub?h('em',null,sub):null);
-  out.push(box('','At a glance',periodTxt,h('div',{class:'stats'},
+  out.push(box('indigo','At a glance',periodTxt,h('div',{class:'stats'},
     stat('Income',fmt(income),'green',arrow(income,pInc)),stat('Spent',fmt(exp),'red',arrow(exp,pExp)),
     stat('Saved (net)',fmt(sv),'blue',income>0?pct(Math.max(0,sv),income)+'% of income':''),stat('Loans paid',fmt(repay),'violet',arrow(repay,pRepay)),
     stat('Left to spend',fmt(left),left<0?'red':'green','after savings, loans (paid and due) and lending'),stat('Lent out (net)',fmt(lendT-collectT),'blue',borrowedT?'borrowed '+fmt(borrowedT):'not income'),
     stat('Average per day',fmt(Math.round(exp/days)),'red','spent'),stat('Set aside for loans due',fmt(reserve),'violet',reserve?reservP.reserveList.map(x=>x.name).join(', ')+' due before next payday':'nothing due before next payday'))));
   /* 2 income vs spending vs saving */
   const kept=r=>r.sum.income+r.sum.borrowed+r.sum.collect-r.sum.expense-(r.sum.savings-r.sum.withdraw)-r.sum.repay-r.sum.lend,best=rs.map((r,i)=>[kept(r),ms[i]]).sort((a,b)=>b[0]-a[0]);
-  out.push(box('','Income, spending and saving',null,chartBox(svgBars(lbl,[{name:'Income',color:'var(--green)',values:rs.map(r=>r.sum.income)},{name:'Spent',color:'var(--red)',values:rs.map(r=>r.sum.expense)},{name:'Saved',color:'var(--blue)',values:rs.map(r=>Math.max(0,r.sum.savings-r.sum.withdraw))},{name:'Loans paid',color:'var(--violet)',values:rs.map(r=>r.sum.repay)},{name:'Lent out',color:'var(--d8)',values:rs.map(r=>Math.max(0,r.sum.lend-r.sum.collect))}],{label:'Income, spending, saving, loans and lending by month'})),
+  out.push(box('green','Income, spending and saving',null,chartBox(svgBars(lbl,[{name:'Income',color:'var(--green)',values:rs.map(r=>r.sum.income)},{name:'Spent',color:'var(--red)',values:rs.map(r=>r.sum.expense)},{name:'Saved',color:'var(--blue)',values:rs.map(r=>Math.max(0,r.sum.savings-r.sum.withdraw))},{name:'Loans paid',color:'var(--violet)',values:rs.map(r=>r.sum.repay)},{name:'Lent out',color:'var(--d8)',values:rs.map(r=>Math.max(0,r.sum.lend-r.sum.collect))}],{label:'Income, spending, saving, loans and lending by month'})),
     LEG([['Income','var(--green)'],['Spent','var(--red)'],['Saved','var(--blue)'],['Loans paid','var(--violet)'],['Lent out','var(--d8)']]),
     ms.length>1&&(best[0][0]!==0||best[best.length-1][0]!==0)?tip('Best pay period: '+mname(best[0][1])+' ('+fmt(best[0][0])+' left after everything). Tightest: '+mname(best[best.length-1][1])+' ('+fmt(best[best.length-1][0])+').'):null));
   /* 3 categories */
@@ -1797,7 +1830,7 @@ function analysis(){
     tip(pct(g.wants,afterLoans)>sp.wants?'Wants take '+(pct(g.wants,afterLoans)-sp.wants)+' points more than your plan. Trimming them would free money for savings.':pct(svp,salT)>=sp.save?'You are saving at or above '+sp.save+'% of your salary. Well done.':'Savings are '+pct(svp,salT)+'% of your salary, below the '+sp.save+'% plan.')]:empty('Needs and wants appear once you record expenses.')));
   /* 5 net worth */
   const nwK=ms.length>1?ms:(()=>{const a=[];let k=lastK;for(let i=0;i<6&&k>=firstK;i++){a.unshift(k);k=shift(k,-1)}return a})(),nwL=nwK.map(m=>MN[+m.slice(5,7)-1]),nw=nwK.map(m=>{const c=calc(cfg,asOf(m),m);return{m,spend:c.total,sav:c.savingsTotal,net:c.total+c.savingsTotal+Object.values(c.owed).reduce((a,b)=>a+b,0)-Object.values(c.debt).reduce((a,b)=>a+b,0)}});
-  out.push(box('green','My net worth',fmt(nw[nw.length-1].net),chartBox(svgLine(nwL,[{name:'Net worth',color:'var(--accent)',values:nw.map(x=>x.net),area:true},{name:'Savings',color:'var(--green)',values:nw.map(x=>x.sav)}],{label:'Net worth and savings by month end'})),
+  out.push(box('teal','My net worth',fmt(nw[nw.length-1].net),chartBox(svgLine(nwL,[{name:'Net worth',color:'var(--accent)',values:nw.map(x=>x.net),area:true},{name:'Savings',color:'var(--green)',values:nw.map(x=>x.sav)}],{label:'Net worth and savings by month end'})),
     LEG([['Net worth','var(--accent)'],['Savings','var(--green)']]),
     tip('Net worth is money held plus savings plus money owed to you, less loans. '+(nw.length>1?(nw[nw.length-1].net>=nw[0].net?'It is up ':'It is down ')+fmt(Math.abs(nw[nw.length-1].net-nw[0].net))+' over this period.':'')))) ;
   /* 6 goals */
@@ -1809,16 +1842,16 @@ function analysis(){
   out.push(box('amber','When I spend',null,exp?[chartBox(svgBars(order.map(d=>WN[d]),[{name:'Spent',color:'var(--warn)',values:order.map(d=>wd[d])}],{label:'Spending by weekday'})),tip('You spend most on '+['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][wtop]+' ('+pct(wd[wtop],exp)+'% of spending).')]:empty('No expenses in this period.')));
   /* 8 where money sits */
   const acc=live(cfg.accounts).map(([id,a],i)=>({n:a.name,v:Math.max(0,c0.bal[id]||0),sv:isSav(cfg,id)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v),at=acc.reduce((a,x)=>a+x.v,0);
-  out.push(box('green','Where my money sits',at?fmt(at):null,at?[chartBox(svgDonut(acc.map((x,i)=>({n:x.n,v:x.v,c:CATCOL[i%CATCOL.length]})),'Ksh '+kfmt(at),'in all accounts')),h('div',{class:'legend col'},acc.map((x,i)=>h('span',null,h('i',{style:'background:'+CATCOL[i%CATCOL.length]}),x.n+(x.sv?' (savings)':'')+' · '+fmt(x.v)+' · '+pct(x.v,at)+'%')))]:empty('No money held yet.')));
+  out.push(box('cyan','Where my money sits',at?fmt(at):null,at?[chartBox(svgDonut(acc.map((x,i)=>({n:x.n,v:x.v,c:CATCOL[i%CATCOL.length]})),'Ksh '+kfmt(at),'in all accounts')),h('div',{class:'legend col'},acc.map((x,i)=>h('span',null,h('i',{style:'background:'+CATCOL[i%CATCOL.length]}),x.n+(x.sv?' (savings)':'')+' · '+fmt(x.v)+' · '+pct(x.v,at)+'%')))]:empty('No money held yet.')));
   /* 9 loans */
   const debts=live(cfg.debts).map(([id,d])=>({n:d.name,v:c0.debt[id]||0,c:'var(--red)'})).filter(x=>x.v>0),owed=live(cfg.people).map(([id,x])=>({n:x.name,v:c0.owed[id]||0,c:'var(--blue)'})).filter(x=>x.v>0);
   const ints=interest?interest(lastK):null;
-  out.push(box('red','Loans and lending',null,debts.length||owed.length?[debts.length?[h('h4',null,'I owe · '+fmt(debts.reduce((a,x)=>a+x.v,0))),hbars(debts)]:null,owed.length?[h('h4',null,'Owed to me · '+fmt(owed.reduce((a,x)=>a+x.v,0))),hbars(owed)]:null,
+  out.push(box('brown','Loans and lending',null,debts.length||owed.length?[debts.length?[h('h4',null,'I owe · '+fmt(debts.reduce((a,x)=>a+x.v,0))),hbars(debts)]:null,owed.length?[h('h4',null,'Owed to me · '+fmt(owed.reduce((a,x)=>a+x.v,0))),hbars(owed)]:null,
     ints?tip('Interest and fees paid on loans to date: '+fmt(ints.paidAll)+'.'):null]:empty('No loans or lending right now.')));
   /* loan costs */
   {const lc=loanCosts(P0.start,P1.end,ms[0]===firstK);
    const per=ms.length>1?ms.map(m=>{const pe=period(cfg,m),x=loanCosts(pe.start,pe.end,m===firstK);return{b:x.borrowed,i:x.interest}}):[];
-   out.push(box('red','Loans: borrowed and what it cost',periodTxt,lc.list.length?[h('div',{class:'stats'},statTile('Borrowed (principal)',fmt(lc.borrowed),'red'),statTile('Interest and fees',fmt(lc.interest),'red',lc.borrowed?'Ksh '+costOf(lc.interest,lc.borrowed)+' on every Ksh 100 borrowed':''),statTile('Paid back',fmt(lc.repaid),'violet'),statTile('Owed now',fmt(Object.values(calc(cfg,list,cur).debt).reduce((a,x)=>a+Math.max(0,x),0)),'')),
+   out.push(box('rose','Loans: borrowed and what it cost',periodTxt,lc.list.length?[h('div',{class:'stats'},statTile('Borrowed (principal)',fmt(lc.borrowed),'red'),statTile('Interest and fees',fmt(lc.interest),'red',lc.borrowed?'Ksh '+costOf(lc.interest,lc.borrowed)+' on every Ksh 100 borrowed':''),statTile('Paid back',fmt(lc.repaid),'violet'),statTile('Owed now',fmt(Object.values(calc(cfg,list,cur).debt).reduce((a,x)=>a+Math.max(0,x),0)),'')),
       table(['Lender','Borrowed','Interest and fees','Cost'],lc.list.map(r=>tr([r.name,num(r.borrowed),h('b',{class:r.interest?'red':''},num(r.interest)),r.borrowed?costOf(r.interest,r.borrowed)+'%':'–']))),
       per.some(x=>x.b||x.i)?[chartBox(svgBars(lbl,[{name:'Borrowed',color:'var(--violet)',values:per.map(x=>x.b)},{name:'Interest and fees',color:'var(--red)',values:per.map(x=>x.i)}],{label:'Borrowed and interest and fees by pay period'})),LEG([['Borrowed','var(--violet)'],['Interest and fees','var(--red)']])]:null,
       tip((lc.interest?'You paid '+fmt(lc.interest)+' in interest and fees'+(lc.borrowed?', which is '+costOf(lc.interest,lc.borrowed)+'% of the '+fmt(lc.borrowed)+' you borrowed':'')+'.':'No interest or fees were charged.')+(lc.list[0]&&lc.list[0].interest&&lc.list.length>1?' The costliest was '+lc.list[0].name+' ('+fmt(lc.list[0].interest)+').':'')+(ms[0]===firstK&&lc.list.some(r=>cfg.debts[r.id]&&cfg.debts[r.id].start)?' Loans you already had before using the app count as borrowed here, with the interest you entered for them.':''))]:empty('No loans were taken or charged in this period.')))}
@@ -1830,15 +1863,15 @@ function analysis(){
       tip('Written-off money already left your accounts when you lent it, so it is not counted as spending again. It shows here so you can see what lending cost you.')]))}}
   /* 10 biggest */
   const big=list.filter(t=>t.type==='expense'&&inR(t)).sort((a,b)=>b.amt-a.amt).slice(0,5);
-  out.push(box('','Biggest expenses',null,big.length?table(['Entry','Ksh'],big.map(t=>tr([[h('div',null,t.item||name('cats',t.cat)),h('div',{class:'mute'},day(t.date)+' · '+name('cats',t.cat))],h('b',{class:'red'},num(t.amt))]))):empty('No expenses in this period.')));
+  out.push(box('lime','Biggest expenses',null,big.length?table(['Entry','Ksh'],big.map(t=>tr([[h('div',null,t.item||name('cats',t.cat)),h('div',{class:'mute'},day(t.date)+' · '+name('cats',t.cat))],h('b',{class:'red'},num(t.amt))]))):empty('No expenses in this period.')));
   /* 11 budget discipline */
   const keys=[];{let k=lastK;for(let i=0;i<6;i++){keys.unshift(k);k=shift(k,-1)}}
   const ps=keys.map(k=>plan(cfg,list,k)).filter(p=>p.groups&&(p.groups.needs.limit||p.groups.wants.limit));
-  out.push(box('violet','Budget discipline',null,ps.length?[chartBox(svgBars(ps.map(p=>shortDay(p.start)),[{name:'Needs used %',color:'var(--blue)',values:ps.map(p=>pct(p.groups.needs.used,p.groups.needs.limit)*100)},{name:'Wants used %',color:'var(--warn)',values:ps.map(p=>pct(p.groups.wants.used,p.groups.wants.limit)*100)}],{label:'Share of limit used per pay period',line:10000,lineLabel:'limit',yf:v=>Math.round(v/100)+'%'})),LEG([['Needs','var(--blue)'],['Wants','var(--warn)']]),
+  out.push(box('slate','Budget discipline',null,ps.length?[chartBox(svgBars(ps.map(p=>shortDay(p.start)),[{name:'Needs used %',color:'var(--blue)',values:ps.map(p=>pct(p.groups.needs.used,p.groups.needs.limit)*100)},{name:'Wants used %',color:'var(--warn)',values:ps.map(p=>pct(p.groups.wants.used,p.groups.wants.limit)*100)}],{label:'Share of limit used per pay period',line:10000,lineLabel:'limit',yf:v=>Math.round(v/100)+'%'})),LEG([['Needs','var(--blue)'],['Wants','var(--warn)']]),
     tip('Bars above the dashed line mean you went over the limit for that pay period.')]:empty('Limits appear once you record salary or income.')));
   /* 12 charges */
   const fees=rs.map(r=>r.spent.fees||0),ft=fees.reduce((a,b)=>a+b,0);
-  out.push(box('amber','Transaction charges',ft?fmt(ft):null,ft?[chartBox(svgBars(lbl,[{name:'Charges',color:'var(--warn)',values:fees}],{label:'M-Pesa and bank charges by month'})),tip('Charges are '+(exp?(ft/exp*100).toFixed(1):0)+'% of your spending.')]:empty('No transaction charges in this period.')));
+  out.push(box('plum','Transaction charges',ft?fmt(ft):null,ft?[chartBox(svgBars(lbl,[{name:'Charges',color:'var(--warn)',values:fees}],{label:'M-Pesa and bank charges by month'})),tip('Charges are '+(exp?(ft/exp*100).toFixed(1):0)+'% of your spending.')]:empty('No transaction charges in this period.')));
   out.push(h('h2',null,'Month-by-month tables'),...reports().slice(2));
   return out;
 }
@@ -1912,12 +1945,12 @@ function mustRows(p){
   const cash=calc(cfg,txList(),month).total;
   const rows=due.map(m=>cash>=m.left?h('div',{class:'must',role:'alert'},h('b',null,'Save '+fmt(m.left)+' now'),
     btn('Save now',()=>entry('savings',null,{goal:'emergency',amt:m.left,must:m.key,from:richAcct(),date:today()}),'p')):h('div',{class:'behind'},h('b',null,'Savings not complete: '+fmt(m.left)+' behind'),' (compulsory saving to the Emergency fund for the pay starting '+shortDay(m.key+'-01').replace(/ \d{4}$/,'')+'). The money is no longer in your accounts, so the reminder has stopped.'));
-  if(!due.some(m=>m.key===p.key)&&p.salary)rows.push(h('div',null,h('b',null,'Compulsory saving: '+fmt(Math.round(p.salary*p.groups.save.pct/100))),' ('+p.groups.save.pct+'% of your salary) to the Emergency fund. Saved.'));
+  if(!due.some(m=>m.key===p.key)&&p.salary)rows.push(h('div',{class:'saved ln emg'},h('b',null,'Emergency fund '+fmt(Math.round(Math.max(0,p.salary-(p.saveOn==='after'?p.loans:0))*p.groups.save.pct/100))),' ('+p.groups.save.pct+'%) saved ✓'));
   const other=p.base-p.salary;
   if(other>0){
-    const need=Math.round(other*p.groups.save.pct/100),got=txList().filter(t=>t.type==='savings'&&t.opt&&(t.opt===p.key||(t.date>=p.start&&t.date<=p.end))).reduce((a,t)=>a+t.amt,0),left=need-got;
-    rows.push(left>0?h('div',{class:'opt'},h('div',null,h('div',null,'Other income of '+fmt(other)+': worth saving '+fmt(left)+(got?' more':'')+'.'),h('div',{class:'mute'},'Your choice. Any goal, all or part.')),
-        btn('Save',()=>entry('savings',null,{goal:'emergency',amt:left,opt:{key:p.key,left},date:today()}),'s')):h('div',{class:'mute'},'Other income of '+fmt(other)+': the '+fmt(need)+' worth saving is saved.'));
+    const need=p.extras&&p.extras.length?p.extras.reduce((a,t)=>a+Math.round(t.amt*(t.xs||{save:p.groups.save.pct}).save/100),0):Math.round(other*p.groups.save.pct/100),got=txList().filter(t=>t.type==='savings'&&t.opt&&(t.opt===p.key||(t.date>=p.start&&t.date<=p.end))).reduce((a,t)=>a+t.amt,0),left=need-got;
+    rows.push(left>0?h('div',{class:'opt ln oth'},h('div',null,h('div',null,'Other income '+fmt(other)+': save '+fmt(left)+(got?' more':'')+'?'),h('div',{class:'mute'},'Optional')),
+        btn('Save',()=>entry('savings',null,{goal:'emergency',amt:left,opt:{key:p.key,left},date:today()}),'s')):h('div',{class:'ln oth'},h('b',null,'Other income '+fmt(other)),' · saved '+fmt(need)+' ✓'));
   }
   return rows;
 }
